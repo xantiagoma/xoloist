@@ -1,5 +1,21 @@
 # Changelog
 
+## clients/typescript/v0.1.0
+
+[compare changes](https://github.com/xantiagoma/xoloist/compare/clients/typescript/v0.0.1...clients/typescript/v0.1.0)
+
+### 🚀 Enhancements
+
+- **spec:** Verify against Soloist 2.0.0; recorded fixtures and real behaviour ([f2ac569](https://github.com/xantiagoma/xoloist/commit/f2ac569))
+
+### 📖 Documentation
+
+- **typescript:** How it works, running Soloist as a service, troubleshooting, FAQ ([e8145ba](https://github.com/xantiagoma/xoloist/commit/e8145ba))
+
+### ❤️ Contributors
+
+- Santiago Montoya ([@xantiagoma](https://github.com/xantiagoma))
+
 ## clients/typescript/v0.0.1
 
 [compare changes](https://github.com/xantiagoma/xoloist/compare/clients/typescript/v0.0.1-alpha.1...clients/typescript/v0.0.1)
