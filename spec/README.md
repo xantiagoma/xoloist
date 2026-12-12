@@ -33,6 +33,12 @@ the events. All 86 recorded events validated against the schema. The fake daemon
   (empty) + `playback_state` (`idle`, empty item), then `track_changed`, `buffering`,
   `playing` (both `playback_state`s still `is_active: false`), and ~430 ms later
   `device_changed` `is_active: true`. The login and the device in the picker stay.
+- **activate** (2.0.0): while the session plays on another device → `command_result`, then
+  `buffering` / `playing` (`playback_state`s still `is_active: false`) and `device_changed`
+  `is_active: true` ~1 s later; playback continues here. While paused → `command_result`,
+  `device_changed` `is_active: true` right away; stays paused.
+- **Stopping the active Soloist** (SIGTERM/SIGKILL) leaves the session paused; a restarted
+  Soloist reports it as `paused`, `is_active: false`.
 - **available_actions** (2.0.0): `pause` while playing or `play` while paused, `seek`,
   `seek_forward` / `seek_backward` (`step_ms: 15000`), `skip_next`, `skip_prev`, `add_to_queue`.
   `shuffle` and `set_repeat` are never listed, although those commands work.

@@ -103,7 +103,12 @@ function render(s: State) {
       : "",
   ].join("");
 
-  $("elsewhere").hidden = !(np && np.isPlaying && !np.isActive);
+  // Soloist reports the Connect session even when another device plays it: only isActive says
+  // the audio comes out of this machine.
+  $("elsewhere").hidden = !np || np.isActive;
+  $("elsewhere-text").textContent = np?.isPlaying
+    ? "Playing on another device."
+    : `"${s.deviceName}" is not the active device.`;
   $<HTMLImageElement>("cover").src = np?.coverUrl ?? "";
   $<HTMLImageElement>("cover").style.visibility = np?.coverUrl ? "visible" : "hidden";
   $("title").textContent =
