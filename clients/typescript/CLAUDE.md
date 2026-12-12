@@ -19,7 +19,7 @@ https://developer.spotify.com/personal/documentation/soloist/reference/websocket
 - `bun run check`: lint + format check + typecheck (incl. `*.test-d.ts`). Keep it green.
 - `bun run build`: tsdown via `vp pack` → `dist/{index,entry-node}.{mjs,cjs,d.mts,d.cts}`
 - `test/consumer-types/run.sh`: after a build, type-checks the packed package in a clean project
-- `bun run example:now-playing`: needs a running daemon with `--ws`
+- `bun run example:now-playing` / `bun run example:remote -- <cmd>`: need a running daemon with `--ws`
 - `bun run release` / `bun run release:dry`: see Releasing
 
 `task ci` in this directory runs everything CI runs.

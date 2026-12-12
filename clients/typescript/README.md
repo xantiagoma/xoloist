@@ -22,6 +22,24 @@
 - **Discovery**: `@xtandard/xoloist/node` finds the daemon from the `ws.addr` / `ws.port` files in its data directory
 - **Isomorphic core**: runs wherever there is a WHATWG `WebSocket` (Node ≥ 22, Bun, Deno, browsers)
 
+## How it works
+
+```
+Spotify app ──Spotify Connect──▶ soloist (Spotify's daemon) ──▶ speakers
+                                      ▲
+                         JSON over WebSocket (127.0.0.1)
+                                      │
+                               @xtandard/xoloist
+```
+
+[Soloist](https://github.com/spotify/soloist) is Spotify's headless Spotify Connect receiver. It
+logs in, streams, decodes and **plays the audio** (Core Audio on macOS, PipeWire/PulseAudio on
+Linux, WASAPI on Windows), and shows up in the Spotify app's device picker.
+
+xoloist is only a **remote control** for it: it connects to Soloist's local WebSocket API, sends
+commands and receives events. It plays no audio, never talks to Spotify's servers and does not
+include Soloist. You download and run Soloist yourself.
+
 ## Install
 
 ```bash
@@ -56,6 +74,9 @@ client.on("track_changed", (event) => {
   console.log("Now playing", event.item.decorations?.identity?.name);
 });
 ```
+
+See [`examples/`](https://github.com/xantiagoma/xoloist/tree/main/clients/typescript/examples):
+`now-playing.ts` follows playback, `remote.ts` is a tiny command-line remote.
 
 ### Find the local daemon
 
@@ -182,6 +203,73 @@ const client = await connectSoloist({ port: 9090, WebSocket });
 - `applyEvent(snapshot, event)`: the pure reducer behind `client.playback`
 - `soloistUrl(host, port)`
 - `@xtandard/xoloist/node`: `defaultDataDir()`, `discoverSoloist({ dataDir? })`, `connectLocalSoloist(options)`
+
+## Running Soloist
+
+### First run
+
+1. Get an API key at <https://developer.spotify.com/dashboard/soloist> (Premium account).
+2. `soloist setup-api-key` and paste it (stored in Soloist's data directory, not echoed).
+3. `soloist --device-name "Living room" --ws 127.0.0.1:9090`.
+4. In the Spotify app, on the same network, pick "Living room" in the device picker. The session
+   is stored, so later runs log in by themselves.
+
+With `--ws 127.0.0.1:0` the OS picks the port and Soloist writes it to `ws.port` in its data
+directory; `connectLocalSoloist()` reads it. A fixed port is simpler for services.
+
+### As a service (Raspberry Pi / Linux, systemd user unit)
+
+`~/.config/systemd/user/soloist.service`:
+
+```ini
+[Unit]
+Description=Soloist (Spotify Connect receiver)
+After=network-online.target pipewire.service
+Wants=network-online.target
+
+[Service]
+ExecStart=%h/.local/bin/soloist --device-name "Living room" --ws 127.0.0.1:9090
+Restart=on-failure
+# Exit code 10 means the Soloist build expired (builds expire after 90 days): download a new one.
+RestartPreventExitStatus=10
+
+[Install]
+WantedBy=default.target
+```
+
+```bash
+systemctl --user enable --now soloist
+loginctl enable-linger "$USER"   # keep it running without a login session
+```
+
+Then connect with `connectSoloist({ port: 9090 })`. (Discovery with `connectLocalSoloist()` reads
+`~/.local/share/soloist` by default; pass `dataDir` if the service uses `StateDirectory=` or
+`--data-dir`.)
+
+## Troubleshooting
+
+| Symptom                                                               | Cause / fix                                                                                        |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `SoloistConnectionError: No Soloist WebSocket found in …`             | Soloist is not running, or was started without `--ws`, or uses another data directory (`dataDir`). |
+| `SoloistConnectionError: Could not connect …`                         | Wrong host/port, or Soloist stopped. The WebSocket API only listens where `--ws` says.             |
+| `SoloistServerError: command requires authentication`                 | Not logged in yet: pick the device in the Spotify app (`client.authState.logged_in`).              |
+| `SoloistServerError: add_to_queue requires a valid Spotify track URI` | Only `spotify:track:…` URIs can be queued; play albums/playlists with `play(uri)`.                 |
+| `SoloistTimeoutError`                                                 | Soloist accepted the connection but did not answer in `timeoutMs`; check `soloist ctl status`.     |
+| Soloist exits with code 10                                            | The build expired (90 days after its build date): download the current release.                    |
+
+## FAQ
+
+**Does xoloist play the audio?** No, Soloist does. xoloist only controls it.
+
+**Does it need my Spotify password or tokens?** No. Soloist handles login through Spotify
+Connect, and its API key is only used to start Soloist. The WebSocket API has no credentials.
+
+**Can I control Soloist on another machine?** Only if that Soloist binds its WebSocket to a
+reachable address, which the Soloist docs advise against: the API has no authentication or TLS.
+Prefer running your code next to Soloist, or tunnel (SSH) to its loopback port.
+
+**Is the protocol stable?** It is Spotify's and can change. xoloist is checked against the
+version in the repo's [`spec/README.md`](https://github.com/xantiagoma/xoloist/blob/main/spec/README.md#observed-behaviour).
 
 ## Security
 

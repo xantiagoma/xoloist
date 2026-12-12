@@ -14,6 +14,19 @@ Soloist runs as a daemon (`soloist --device-name … --ws 127.0.0.1:9090`) and e
 small JSON-over-WebSocket API: ~15 commands (play, pause, seek, volume, queue, …) and ~12 events.
 xoloist provides typed clients for it, tested against Soloist 2.0.0.
 
+## How it works
+
+```
+Spotify app ──Spotify Connect──▶ soloist (Spotify's daemon) ──▶ speakers
+                                      ▲
+                         JSON over WebSocket (127.0.0.1)
+                                      │
+                                xoloist clients
+```
+
+Soloist plays the audio; the xoloist clients are remote controls for its local WebSocket API.
+They play no audio, never talk to Spotify's servers and do not include Soloist.
+
 ## Clients
 
 | Language | Directory | Package | Status |
