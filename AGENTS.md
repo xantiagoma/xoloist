@@ -22,7 +22,9 @@ Spotify app ──Spotify Connect──▶ soloist (Spotify's binary) ──▶ 
   WebSocket. No audio, no Spotify servers, no credentials.
 - The WebSocket API is off unless Soloist runs with `--ws`. It has no auth/TLS: loopback only.
 - Soloist ≥ 1.4 stores its API key with `soloist setup-api-key` (stdin); `--api-key` is an
-  override. Builds expire 90 days after their build date (exit code 10).
+  override. **Builds expire 90 days after their build date** (`--version` prints it; exit code 10;
+  no "latest" endpoint): devices must replace the executable at least quarterly. Process-level
+  facts (startup, lock, shutdown, files, exit codes) are in `spec/README.md#process-behaviour`.
 
 ## Layout
 
@@ -32,6 +34,8 @@ Spotify app ──Spotify Connect──▶ soloist (Spotify's binary) ──▶ 
   - `fixtures/server-messages.json` — `recorded` (real Soloist 2.0.0, anonymized) + `synthetic`
   - `conformance/cases.json` — op → expected wire messages and outcome, run by every client
   - `fake-daemon/main.ts` — THE fake Soloist (Bun): WebSocket + HTTP control, isolated sessions
+  - `fake-soloist/soloist` — fake `soloist` executable for process tests (version/expiry, data-dir
+    lock, pid/ws files, SIGTERM, setup-api-key, --pair); serves the WebSocket via the fake daemon
   - `scripts/` — `check.ts` (spec consistency), `validate-trace.ts`, `sanitize-trace.ts`
 - `clients/<lang>/` — a normal project per ecosystem (each client's README is its public API
   reference: protocol commands plus the client-side layer of reconnect, cancellation,
@@ -89,7 +93,11 @@ Spotify app ──Spotify Connect──▶ soloist (Spotify's binary) ──▶ 
    messages with `spec/README.md#observed-behaviour` and update spec + fake daemon.
 
 Last verified: Soloist 2.0.0 (macOS arm64), 2026-12-12: all commands, 86 events, 0 invalid; device
-switch away and back from the Spotify app.
+switch away and back from the Spotify app; process behaviour (startup, second instance, SIGTERM,
+files). Not verified yet: commands while another device is active; whether a running daemon stops
+at expiry; behaviour with an invalid/revoked API key.
+
+Restarting or stopping the user's Soloist interrupts their music: say so and get a go-ahead first.
 
 ## Releases
 

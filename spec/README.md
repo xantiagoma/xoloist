@@ -9,6 +9,7 @@ Source: [Soloist WebSocket API reference](https://developer.spotify.com/personal
 | `fixtures/server-messages.json` | Server messages every client must parse: `recorded` (Soloist 2.0.0, `soloist ctl trace`, anonymized) and `synthetic` (tolerance cases). |
 | `conformance/cases.json` | Client behaviour cases, below. |
 | `fake-daemon/` | The fake daemon (`main.ts`) and its default state. |
+| `fake-soloist/soloist` | A fake `soloist` executable (Bun script) for process-management tests: `--version`, `setup-api-key`, `--pair`, data-dir lock, pid/ws files, SIGTERM, exit 10. Serves the WebSocket with the fake daemon. |
 | `scripts/check.ts` | `task spec:check`: validates fixtures, cases and default state against the schema. |
 
 ## Observed behaviour
@@ -54,6 +55,39 @@ the events. All 86 recorded events validated against the schema. The fake daemon
 | `seek` negative or missing | `seek requires an explicit non-negative position_ms` |
 | `get_queue` negative `limit` | `get_queue limit must be non-negative` |
 | `add_to_queue` non-track URI | `add_to_queue requires a valid Spotify track URI` |
+
+## Process behaviour
+
+Soloist 2.0.0 (macOS arm64, 2026-12-12) as a process, plus what the
+[docs](https://developer.spotify.com/personal/documentation/soloist/reference/command-line#exit-codes)
+say. `fake-soloist/soloist` mirrors this.
+
+- **Build expiry**: builds expire 90 days after their build date, which `--version` prints:
+  `soloist 2.0.0.24 build 1797012125 (20261211) (g9ed23c064a) (macos/aarch64)` (version, build
+  epoch seconds, build day, commit, platform). An expired build exits with **code 10** at startup.
+  Whether a daemon that is already running stops at expiry is not documented (unverified). There is
+  no "latest version" endpoint: the download URLs (`https://soloist-builds.spotifycdn.com/
+  soloist_release_{osx_arm64,arm64,arm32,x86_64}.tar.gz`, `…windows_x86_64.zip`) always serve the
+  current build. The terms say not to redistribute the binaries; link to Spotify's page.
+- **Exit codes**: 0 success (also `--help`, `--version`, `--pair`, clean shutdown); 1 general
+  failure (bad arguments, unwritable dirs, data directory in use, …); 10 expired.
+  `soloist ctl`: 0 ok, 1 bad arguments, 2 connection failed, 3 server error.
+- **Startup**: `soloist.pid`, `ws.addr`, `ws.port` appear in the data directory ~0.15 s after
+  launch; a stored session logs in by itself.
+- **Data directory lock**: a second instance on the same data directory exits **1** in ~50 ms
+  with `Error: another session is running for data directory "<dir>".` / `Stop the running
+  session before starting soloist again.`, and leaves the running daemon's files alone.
+- **Shutdown**: SIGTERM → `shutting down`, `api: websocket server stopped`, exit **0** in ~200 ms;
+  `soloist.pid`, `ws.addr` and `ws.port` are **removed**. Files left behind mean a crash (check the
+  pid).
+- **API key**: `soloist setup-api-key` reads it from stdin and stores it as
+  `credentials/api_key` in the data directory (observed; path undocumented). `--api-key` /
+  `$SOLOIST_API_KEY` override it for one run. After revoking/replacing a key in the dashboard,
+  restart Soloist.
+- **Pairing**: normally the daemon pairs when the user picks it in the Spotify app (same network)
+  and stores the session. `--pair` waits for that, **replaces** the stored session and exits 0;
+  it needs the data directory free (stop the daemon first). There is no logout command.
+- **`--ws` bind failure**: Soloist starts without the WebSocket API and logs a warning (docs).
 
 ## Conformance cases
 

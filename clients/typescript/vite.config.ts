@@ -20,7 +20,7 @@ export default defineConfig({
     "*.ts": ["vp fmt", "vp lint"],
   },
   pack: {
-    entry: ["src/index.ts", "src/entry-node.ts"],
+    entry: ["src/index.ts", "src/entry-node.ts", "src/entry-daemon.ts"],
     dts: true,
     format: ["esm", "cjs"],
     sourcemap: true,

@@ -30,3 +30,44 @@ export class SoloistTimeoutError extends SoloistError {
 export class SoloistConnectionError extends SoloistError {
   override name = "SoloistConnectionError";
 }
+
+/** The `soloist` executable was not found (`@xtandard/xoloist/daemon`). */
+export class SoloistNotFoundError extends SoloistError {
+  override name = "SoloistNotFoundError";
+}
+
+/** Soloist has no API key in its data directory and none was passed (`soloist setup-api-key`). */
+export class SoloistApiKeyMissingError extends SoloistError {
+  override name = "SoloistApiKeyMissingError";
+}
+
+/** Another Soloist is already running with this data directory. */
+export class SoloistAlreadyRunningError extends SoloistError {
+  override name = "SoloistAlreadyRunningError";
+  constructor(
+    message: string,
+    /** The running daemon's pid, when known. */
+    readonly pid: number | undefined,
+  ) {
+    super(message);
+  }
+}
+
+/** The `soloist` process exited unexpectedly or with a failure code. */
+export class SoloistProcessError extends SoloistError {
+  override name = "SoloistProcessError";
+  constructor(
+    message: string,
+    readonly exitCode: number | null,
+    readonly signal: string | null,
+    /** The last lines Soloist printed (stdout and stderr). */
+    readonly output: readonly string[],
+  ) {
+    super(message);
+  }
+}
+
+/** The Soloist build expired (exit code 10): builds expire 90 days after their build date. */
+export class SoloistExpiredError extends SoloistProcessError {
+  override name = "SoloistExpiredError";
+}

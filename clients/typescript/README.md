@@ -21,7 +21,8 @@
 - **Cancellation**: every command and wait takes an `AbortSignal` and a per-call timeout
 - **Local playback snapshot**: the last `playback_state` with later delta events applied (`client.playback`), `waitFor(predicate)` on it
 - **Now playing**: `client.nowPlaying()` flattens title, artists, album, cover, progress; `estimatePosition()` interpolates the position
-- **Discovery**: `@xtandard/xoloist/node` finds the daemon from the `ws.addr` / `ws.port` files in its data directory
+- **Discovery**: `@xtandard/xoloist/node` finds the daemon from the `ws.addr` / `ws.port` files in its data directory (and spots stale ones)
+- **Process management**: `@xtandard/xoloist/daemon` finds the `soloist` executable, reads its version and **expiry date**, checks status, stores an API key, re-pairs, starts and stops it: everything a headless device needs
 - **Isomorphic core**: runs wherever there is a WHATWG `WebSocket` (Node ≥ 22, Bun, Deno, browsers)
 
 ## How it works
@@ -300,7 +301,8 @@ Every command takes a last `options` argument: `{ signal, timeoutMs }`, plus `ap
 - `nowPlaying(snapshot, { now?, coverSize? })`, `coverUrl(entity, size?)`: pure versions of `client.nowPlaying()`
 - `applyEvent(snapshot, event)`: the pure reducer behind `client.playback`
 - `soloistUrl(host, port)`
-- `@xtandard/xoloist/node`: `defaultDataDir()`, `discoverSoloist({ dataDir? })`, `connectLocalSoloist(options)` (re-discovers on reconnect)
+- `@xtandard/xoloist/node`: `defaultDataDir()`, `discoverSoloist({ dataDir? })` (rejects stale files), `connectLocalSoloist(options)` (re-discovers on reconnect), `readSoloistPid()`, `isProcessAlive(pid)`
+- `@xtandard/xoloist/daemon`: process management, see [From code](#from-code-xtandardxoloistdaemon)
 
 ## Running Soloist
 
@@ -314,6 +316,100 @@ Every command takes a last `options` argument: `{ signal, timeoutMs }`, plus `ap
 
 With `--ws 127.0.0.1:0` the OS picks the port and Soloist writes it to `ws.port` in its data
 directory; `connectLocalSoloist()` reads it. A fixed port is simpler for services.
+
+### From code: `@xtandard/xoloist/daemon`
+
+For devices that run Soloist unattended. Node and Bun (`node:child_process`, no extra
+dependency).
+
+```ts
+import {
+  ensureSoloist,
+  soloistStatus,
+  soloistVersion,
+  startSoloist,
+  stopSoloist,
+} from "@xtandard/xoloist/daemon";
+
+// Connect to the running Soloist, or start it (in this process) and connect
+const { client, process } = await ensureSoloist({ deviceName: "Living room", reconnect: true });
+
+// Or explicitly
+await using soloist = await startSoloist({ deviceName: "Living room", initialVolume: 30 });
+for await (const line of soloist.logs()) console.log(line);
+await soloist.stop(); // SIGTERM, SIGKILL after 5 s
+
+await soloistStatus(); // { running, pid, endpoint, stale, hasApiKey, dataDir }
+await stopSoloist(); // stops whoever owns the data directory (e.g. a systemd service)
+```
+
+| Function                                                             |                                                                                                                            |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `findSoloist({ binary?, env?, searchPaths? })`                       | the executable: `binary` → `$SOLOIST_BIN` → `PATH` → `~/.local/bin`, `/usr/local/bin`, `/opt/homebrew/bin`, `/opt/soloist` |
+| `soloistVersion()` / `parseSoloistVersion(text)`                     | `{ version, buildDate, expiresAt, daysLeft, expired, platform }`                                                           |
+| `soloistDownloadUrl({ platform?, arch? })`, `SOLOIST_DOWNLOADS_PAGE` | Spotify's official download URL for this machine, or `undefined`                                                           |
+| `soloistStatus({ dataDir? })`                                        | from the data-dir files; `stale` = left by a crashed daemon; `hasApiKey` checks existence only                             |
+| `setupApiKey(key, { dataDir? })`                                     | `soloist setup-api-key`, key written to stdin (never on the command line or in errors)                                     |
+| `pairSoloist({ deviceName, timeoutMs? })`                            | `soloist --pair`: waits for the user to pick the device, replaces the stored session; daemon must be stopped               |
+| `startSoloist(options)`                                              | starts it and waits until its WebSocket is up; returns `{ pid, endpoint, exited, logs(), output, connect(), stop() }`      |
+| `stopSoloist({ dataDir?, timeoutMs? })`                              | SIGTERM (SIGKILL after timeout) the daemon owning the data directory; `false` if none                                      |
+| `ensureSoloist(options)`                                             | connect if running, else start + connect; `process` is set when it started one                                             |
+
+`startSoloist` options: `deviceName`, `ws` (default `127.0.0.1:0`), `dataDir`, `cacheDir`,
+`cacheSizeMb`, `initialVolume`, `audioDevice`, `apiKey` (passed as `$SOLOIST_API_KEY`, not on the
+command line), `verbose`, `args`, `detached` + `logFile` (outlive this process), `readyTimeoutMs`,
+`signal`, `binary`.
+
+Errors: `SoloistNotFoundError`, `SoloistApiKeyMissingError`, `SoloistAlreadyRunningError` (another
+Soloist owns the data directory), `SoloistExpiredError` (exit 10), `SoloistProcessError`
+(`exitCode`, `output`: Soloist's last lines), `SoloistTimeoutError`.
+
+### Build expiry (90 days)
+
+Every Soloist build stops starting **90 days after its build date** (exit code 10). Spotify
+publishes no "latest version" endpoint and no warning: the download URLs always serve the current
+build, and the installed build's date is in `soloist --version`. So a device has to replace the
+executable at least every three months.
+
+```ts
+const v = await soloistVersion();
+if (v.daysLeft < 14) showBanner(`Update Soloist before ${v.expiresAt.toLocaleDateString()}`);
+```
+
+Updating = download the build for the same platform (`soloistDownloadUrl()`), replace the
+executable, restart Soloist. Your app decides how (prompt the user, or download it on the device
+itself); per Spotify's terms, **don't host or bundle the binary**: link to
+[Spotify's downloads page](https://developer.spotify.com/personal/documentation/soloist/reference/downloads-and-updates)
+or fetch from Spotify's CDN. Whether an already-running daemon stops at expiry is not documented;
+check `daysLeft` periodically and restart after updating.
+
+### Building a device (speaker with a screen, Raspberry Pi)
+
+The library gives your app the pieces; the UI (a local web page, a touch screen) is yours. A
+typical lifecycle:
+
+| State                         | Detect                                                              | Do                                                                                             |
+| ----------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| No executable                 | `findSoloist()` throws `SoloistNotFoundError`                       | show `soloistDownloadUrl()` / install it                                                       |
+| Expiring / expired            | `soloistVersion().daysLeft` / `SoloistExpiredError`                 | update the executable, `stopSoloist()` + `startSoloist()`                                      |
+| No API key                    | `soloistStatus().hasApiKey === false` / `SoloistApiKeyMissingError` | ask in your UI → `setupApiKey(key)` → (re)start                                                |
+| Key revoked / replaced        | Soloist fails to log in                                             | `setupApiKey(newKey)`, restart                                                                 |
+| Not paired yet                | `client.authState.logged_in === false`                              | tell the user to pick the device in the Spotify app (same network); Soloist stores the session |
+| Switch account / lost session | user action                                                         | `stopSoloist()` → `pairSoloist({ deviceName })` → `startSoloist()`                             |
+| Crashed                       | `exited` settles / `soloistStatus().stale`                          | start again (`ensureSoloist`), or let systemd restart it                                       |
+| Playing elsewhere             | `nowPlaying().isActive === false`                                   | show "playing on another device"                                                               |
+
+```ts
+// e.g. a setup endpoint in your device's web UI
+async function saveApiKey(key: string) {
+  await stopSoloist();
+  await setupApiKey(key);
+  return ensureSoloist({ deviceName: "Living room", reconnect: true });
+}
+```
+
+The API key and the WebSocket have no protection of their own: keep the setup UI on the local
+network, behind your own auth, and keep `--ws` on loopback.
 
 ### As a service (Raspberry Pi / Linux, systemd user unit)
 
@@ -346,15 +442,17 @@ Then connect with `connectSoloist({ port: 9090 })`. (Discovery with `connectLoca
 
 ## Troubleshooting
 
-| Symptom                                                               | Cause / fix                                                                                         |
-| --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `SoloistConnectionError: No Soloist WebSocket found in …`             | Soloist is not running, or was started without `--ws`, or uses another data directory (`dataDir`).  |
-| `SoloistConnectionError: Could not connect …`                         | Wrong host/port, or Soloist stopped. The WebSocket API only listens where `--ws` says.              |
-| `SoloistServerError: command requires authentication`                 | Not logged in yet: pick the device in the Spotify app (`client.authState.logged_in`).               |
-| `SoloistServerError: add_to_queue requires a valid Spotify track URI` | Only `spotify:track:…` URIs can be queued; play albums/playlists with `play(uri)`.                  |
-| `SoloistTimeoutError`                                                 | Soloist accepted the connection but did not answer in `timeoutMs`; check `soloist ctl status`.      |
-| Commands reject with `SoloistConnectionError` mid-run                 | The connection dropped (Soloist restarted). Use `reconnect: true`; retry the command if it matters. |
-| Soloist exits with code 10                                            | The build expired (90 days after its build date): download the current release.                     |
+| Symptom                                                               | Cause / fix                                                                                                                                             |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SoloistConnectionError: No Soloist WebSocket found in …`             | Soloist is not running, or was started without `--ws`, or uses another data directory (`dataDir`).                                                      |
+| `SoloistConnectionError: Could not connect …`                         | Wrong host/port, or Soloist stopped. The WebSocket API only listens where `--ws` says.                                                                  |
+| `SoloistServerError: command requires authentication`                 | Not logged in yet: pick the device in the Spotify app (`client.authState.logged_in`).                                                                   |
+| `SoloistServerError: add_to_queue requires a valid Spotify track URI` | Only `spotify:track:…` URIs can be queued; play albums/playlists with `play(uri)`.                                                                      |
+| `SoloistTimeoutError`                                                 | Soloist accepted the connection but did not answer in `timeoutMs`; check `soloist ctl status`.                                                          |
+| Commands reject with `SoloistConnectionError` mid-run                 | The connection dropped (Soloist restarted). Use `reconnect: true`; retry the command if it matters.                                                     |
+| Soloist exits with code 10                                            | The build expired (90 days after its build date): download the current release.                                                                         |
+| `Error: another session is running for data directory …` (exit 1)     | A Soloist already owns that data directory: stop it (`stopSoloist()`) or use another `--data-dir`. `startSoloist` reports `SoloistAlreadyRunningError`. |
+| `Soloist is not running (stale ws.port …)`                            | Soloist crashed and left its files; start it again.                                                                                                     |
 
 ## FAQ
 
@@ -367,6 +465,9 @@ audio coming out of this machine" is `nowPlaying().isActive && nowPlaying().isPl
 `client.playback.is_active`. When you pick this device again, Soloist reloads the track (`idle`,
 `buffering`, `playing`) and sends `is_active: true` a few hundred ms after it is playing. The
 login stays, and the device stays in the picker.
+
+**Why does Soloist stop starting after a few months?** Builds expire 90 days after their build
+date (exit code 10). `soloistVersion()` tells you when; see [Build expiry](#build-expiry-90-days).
 
 **Does it need my Spotify password or tokens?** No. Soloist handles login through Spotify
 Connect, and its API key is only used to start Soloist. The WebSocket API has no credentials.
@@ -394,6 +495,8 @@ version in the repo's [`spec/README.md`](https://github.com/xantiagoma/xoloist/b
   Audio comes out of this Soloist only when `is_active` is true (`nowPlaying().isActive`).
 - Errors are typed (`SoloistServerError` carries Soloist's exact message); see Troubleshooting.
 - Never ask the user for their Soloist API key: they store it with `soloist setup-api-key`.
+  `setupApiKey()` is for apps whose own UI takes the key, not for agents.
+- Before starting or restarting Soloist, check `soloistStatus()`; stopping it interrupts playback.
 
 ## Security
 

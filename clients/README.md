@@ -64,7 +64,8 @@ Python, MixedCaps in Go):
 | snapshot (optional feature `snapshot`) | `client.playback`, `nowPlaying()`, `can(action)` | last `playback_state` + deltas |
 | helpers | `estimatePosition`, `nowPlaying`, `coverUrl` | pure; `estimatePosition` covered by `offline` conformance cases |
 | errors | `RangeError`, `SoloistServerError`, `SoloistTimeoutError`, `SoloistConnectionError` | conformance kinds `invalid_argument`, `server_error`, `timeout`, `connection` |
-| discovery | `@xtandard/xoloist/node`: `discoverSoloist`, `defaultDataDir` | reads `ws.addr` / `ws.port` from the data directory |
+| discovery | `@xtandard/xoloist/node`: `discoverSoloist`, `defaultDataDir` | reads `ws.addr` / `ws.port` from the data directory; rejects stale files (dead `soloist.pid`) |
+| process management (optional) | `@xtandard/xoloist/daemon`: `findSoloist`, `soloistVersion`, `soloistStatus`, `setupApiKey`, `pairSoloist`, `startSoloist`, `stopSoloist`, `ensureSoloist` | `spec/README.md#process-behaviour`; test with `spec/fake-soloist/soloist`. Most useful in the IoT clients |
 
 Answer matching is the same everywhere because the protocol has no request ids: the next `error`,
 or the next event of the expected type, answers the oldest pending command.

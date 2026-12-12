@@ -18,7 +18,7 @@ The public API reference is `README.md` (Guide + API tables): reconnect, `{ sign
 
 ## Scripts
 
-- `bun run test`: tests (vitest via `vp test run`)
+- `bun run test`: tests (vitest via `vp test run`; needs Bun on PATH for the fakes)
 - `bun run test:coverage`: tests with v8 coverage
 - `bun run lint` / `bun run format`: oxlint / oxfmt
 - `bun run check`: lint + format check + typecheck (incl. `*.test-d.ts`). Keep it green.
@@ -57,7 +57,9 @@ All tool configuration lives in `vite.config.ts`. Do NOT create separate vitest/
 ```
 src/
   index.ts        — main barrel (isomorphic, no node: imports)
-  entry-node.ts   — `@xtandard/xoloist/node`: data-dir discovery (node:fs, node:os)
+  entry-node.ts   — `@xtandard/xoloist/node`: data-dir discovery, stale-file check (node:fs, node:os)
+  entry-daemon.ts — `@xtandard/xoloist/daemon`: find/version/status/setupApiKey/pair/start/stop
+                    the soloist executable (node:child_process)
   client.ts       — SoloistClient: connection + reconnect, FIFO answer matching, commands,
                     applied waits, events and async iterators
   now-playing.ts  — nowPlaying / coverUrl: flat display view of a snapshot (pure)
@@ -70,6 +72,7 @@ test/
   helpers/fake-daemon.ts — opens an isolated fake-daemon session per test (HTTP control API,
                     scenario() to change it mid-test)
   async-api.test.ts — reconnect, cancellation, applied controls, waitFor, iterators
+  daemon.test.ts  — process management against ../../spec/fake-soloist/soloist (temp data dirs)
   conformance.test.ts — runs ../../spec/conformance/cases.json
   *.test.ts, types.test-d.ts
   consumer-types/ — check.ts + run.sh
@@ -108,6 +111,12 @@ examples/         — runnable with bun, excluded from tests
   Use try/finally (tests may use `using`).
 - `AbortSignal.any` (Node ≥ 20.3) combines the caller's signal with internal cancellation.
 - Async helpers not in `@xtandard/lib` live in `src/internal/async.ts` (candidates to upstream).
+- Daemon module: "ready" = `soloist.pid` holds the child's pid AND `ws.port` exists (Soloist
+  writes both ~0.15 s after start and removes them on exit, so a leftover file can't fool it).
+  Always pass `--data-dir` explicitly. API keys go through stdin (`setupApiKey`) or the
+  `SOLOIST_API_KEY` env var, never argv (visible in `ps`), and are scrubbed from error output.
+  Never read `credentials/api_key`; `hasApiKey` only checks it exists.
+- Daemon tests must use a temp `dataDir` and the fake binary, never the user's real Soloist.
 - Public API changes need: TSDoc, README (API tables, guide), `clients/README.md` API-shape table
   if the concept is cross-language, a conformance case if behaviour is protocol-level.
 

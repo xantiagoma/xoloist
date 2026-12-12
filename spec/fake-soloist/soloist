@@ -1,0 +1,114 @@
+#!/usr/bin/env bun
+/**
+ * A fake `soloist` executable for testing process management (start / stop / status / version /
+ * setup-api-key / --pair) without Spotify's binary. It mirrors what the real Soloist 2.0.0 does
+ * at the process level (spec/README.md#process-behaviour) and serves the WebSocket API with the
+ * shared fake daemon (../fake-daemon/main.ts).
+ *
+ * Knobs (environment):
+ *   FAKE_SOLOIST_BUILD_DATE=YYYYMMDD  build date printed by --version (default: today). A date
+ *                                     more than 90 days ago makes the daemon exit with code 10.
+ *   FAKE_SOLOIST_PAIR_MS=<ms>         how long --pair "waits for the Spotify app" (default 50)
+ *
+ * --data-dir is required (the fake never touches the real default directory).
+ */
+import { spawn } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { createInterface } from "node:readline";
+
+const argv = process.argv.slice(2);
+const log = (message: string) =>
+  console.log(`${new Date().toISOString().replace("T", " ").slice(0, 23)}: ${message}`);
+const flag = (...names: string[]) => argv.some((a) => names.includes(a));
+const option = (...names: string[]) => {
+  const i = argv.findIndex((a) => names.includes(a));
+  return i === -1 ? undefined : argv[i + 1];
+};
+
+const buildDate = process.env.FAKE_SOLOIST_BUILD_DATE ?? new Date().toISOString().slice(0, 10).replaceAll("-", "");
+const buildTime = Date.UTC(+buildDate.slice(0, 4), +buildDate.slice(4, 6) - 1, +buildDate.slice(6, 8));
+const expired = Date.now() > buildTime + 90 * 86_400_000;
+
+if (flag("-V", "--version")) {
+  console.log(`soloist 2.0.0.0 build ${Math.floor(buildTime / 1000)} (${buildDate}) (gfake) (${process.platform}/${process.arch})`);
+  process.exit(0);
+}
+
+const dataDir = option("-D", "--data-dir");
+if (!dataDir) {
+  console.error("fake soloist: pass --data-dir");
+  process.exit(1);
+}
+mkdirSync(dataDir, { recursive: true });
+const file = (name: string) => join(dataDir, name);
+
+if (argv[0] === "setup-api-key") {
+  const key = (await new Response(Bun.stdin.stream()).text()).trim();
+  if (!key) {
+    console.error("Error: no API key on stdin");
+    process.exit(1);
+  }
+  mkdirSync(file("credentials"), { recursive: true });
+  writeFileSync(file("credentials/api_key"), key);
+  console.log("API key saved");
+  process.exit(0);
+}
+
+if (!option("-n", "--device-name")) {
+  console.error("Error: --device-name is required");
+  process.exit(1);
+}
+if (expired) {
+  console.error("Error: this build of soloist has expired. Install a newer build.");
+  process.exit(10);
+}
+const alive = (pid: number) => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === "EPERM";
+  }
+};
+if (existsSync(file("soloist.pid")) && alive(Number(readFileSync(file("soloist.pid"), "utf8")))) {
+  console.error(`Error: another session is running for data directory "${dataDir}".`);
+  console.error("Stop the running session before starting soloist again.");
+  process.exit(1);
+}
+
+if (flag("-p", "--pair")) {
+  await Bun.sleep(Number(process.env.FAKE_SOLOIST_PAIR_MS ?? 50));
+  mkdirSync(file("credentials"), { recursive: true });
+  writeFileSync(file("credentials/session"), "fake");
+  log("paired");
+  process.exit(0);
+}
+
+writeFileSync(file("soloist.pid"), String(process.pid));
+let server: ReturnType<typeof spawn> | undefined;
+const ws = option("-w", "--ws");
+if (ws) {
+  const at = ws.lastIndexOf(":");
+  const host = ws.slice(0, at).replace(/^\[|\]$/g, "");
+  server = spawn("bun", [join(import.meta.dir, "../fake-daemon/main.ts"), "--host", host, "--port", ws.slice(at + 1)], {
+    stdio: ["ignore", "pipe", "inherit"],
+  });
+  const line = await new Promise<string>((resolve) => createInterface({ input: server!.stdout! }).once("line", resolve));
+  const { port } = JSON.parse(line) as { port: number };
+  writeFileSync(file("ws.addr"), host);
+  writeFileSync(file("ws.port"), String(port));
+  log(`api: websocket server listening on ${host}:${port}`);
+}
+log(`ready as "${option("-n", "--device-name")}"`);
+
+const shutdown = () => {
+  log("shutting down");
+  server?.kill();
+  for (const name of ["ws.port", "ws.addr", "soloist.pid"]) rmSync(file(name), { force: true });
+  log("api: websocket server stopped");
+  process.exit(0);
+};
+process.on("SIGTERM", shutdown);
+process.on("SIGINT", shutdown);
+setInterval(() => {}, 1 << 30);

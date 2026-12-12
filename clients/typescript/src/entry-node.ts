@@ -46,6 +46,29 @@ export function defaultDataDir(options: DataDirOptions = {}): string {
   return join(home, ".local", "share", "soloist");
 }
 
+/** Whether a process with this pid exists (EPERM: exists, owned by someone else). */
+export function isProcessAlive(pid: number): boolean {
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === "EPERM";
+  }
+}
+
+/** The pid in `soloist.pid`, or `undefined` when the file is missing or invalid. */
+export async function readSoloistPid(
+  dataDir: string = defaultDataDir(),
+): Promise<number | undefined> {
+  try {
+    const pid = Number((await readFile(join(dataDir, "soloist.pid"), "utf8")).trim());
+    return Number.isInteger(pid) && pid > 0 ? pid : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export interface SoloistEndpoint {
   host: string;
   port: number;
@@ -54,7 +77,9 @@ export interface SoloistEndpoint {
 
 /**
  * Reads `ws.addr` and `ws.port` from the data directory. Throws {@link SoloistConnectionError}
- * when they are missing, i.e. the daemon is not running or was started without `--ws`.
+ * when they are missing (the daemon is not running or was started without `--ws`) or stale (left
+ * by a crashed daemon: Soloist removes them on a clean exit, and `soloist.pid` names a dead
+ * process).
  */
 export async function discoverSoloist(
   options: { dataDir?: string } = {},
@@ -71,6 +96,12 @@ export async function discoverSoloist(
     throw new SoloistConnectionError(
       `No Soloist WebSocket found in ${dataDir}: is the daemon running with --ws?`,
       { cause },
+    );
+  }
+  const pid = await readSoloistPid(dataDir);
+  if (pid !== undefined && !isProcessAlive(pid)) {
+    throw new SoloistConnectionError(
+      `Soloist is not running (stale ws.port in ${dataDir}: process ${pid} is gone)`,
     );
   }
   const host = addr.trim();
