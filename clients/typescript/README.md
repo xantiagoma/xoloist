@@ -271,6 +271,19 @@ Prefer running your code next to Soloist, or tunnel (SSH) to its loopback port.
 **Is the protocol stable?** It is Spotify's and can change. xoloist is checked against the
 version in the repo's [`spec/README.md`](https://github.com/xantiagoma/xoloist/blob/main/spec/README.md#observed-behaviour).
 
+## For AI agents using this library
+
+- Soloist (not this library) plays audio; it must be running with `--ws` and logged in (the user
+  picks the device in the Spotify app once). Check `client.authState?.logged_in` before commands.
+- Prefer `connectLocalSoloist()` from `@xtandard/xoloist/node` on the same machine; otherwise
+  `connectSoloist({ port })`.
+- Control methods resolve when Soloist _accepts_ the command. To wait for the effect, register
+  `client.once(…)` **before** sending (e.g. `volume_changed` can arrive before the reply).
+- Read state with `client.getState()` or the live `client.playback` snapshot; compute the current
+  position with `estimatePosition(state.position)`.
+- Errors are typed (`SoloistServerError` carries Soloist's exact message); see Troubleshooting.
+- Never ask the user for their Soloist API key: they store it with `soloist setup-api-key`.
+
 ## Security
 
 The Soloist WebSocket API has no authentication or TLS. Bind it to loopback (`--ws 127.0.0.1:…`).

@@ -19,7 +19,8 @@ file and the tables in this README and the root README.
    - `Taskfile.yml` with a `ci` task: install, format check, lint, typecheck/build, tests;
    - `README.md` for its registry page: same header, Disclaimer and License sections as
      [`typescript/README.md`](typescript/README.md);
-   - `CLAUDE.md` with its tooling, structure and patterns.
+   - `AGENTS.md` with its tooling, structure, patterns and gotchas, and a `CLAUDE.md` containing
+     only `@AGENTS.md` (one source for every agent).
 2. **Types** for every message in [`spec/schema/soloist.schema.json`](../spec/schema/soloist.schema.json).
    Generate them with an off-the-shelf tool when the ecosystem has one (quicktype, typify for
    Rust, …) or write them by hand; either way, server messages must be tolerant: unknown string
