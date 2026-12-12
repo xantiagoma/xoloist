@@ -38,8 +38,13 @@ file and the tables in this README and the root README.
 5. **CI**: `.github/workflows/client-<lang>.yml`, copied from
    [`client-typescript.yml`](../.github/workflows/client-typescript.yml), running `task ci` and
    filtered on `clients/<lang>/**`, `spec/**` and the workflow file.
-6. **Publishing** set up in the same PR (registry account, name check, trusted publishing where
-   the registry supports it), or explicitly marked "not published" in the tables.
+6. **Releases** like the TypeScript client: tags `clients/<lang>/vX.Y.Z` (the form Go requires for
+   a module in a subdirectory), a release command that bumps, writes the client's `CHANGELOG.md`
+   from the conventional commits touching `clients/<lang>/` or `spec/`, tags and pushes, and a
+   `.github/workflows/release-<lang>.yml` on `clients/<lang>/v*` that publishes with the
+   registry's trusted publishing (OIDC) where available and creates the GitHub release. No
+   prompts, no browser, no long-lived tokens. Set it up in the same PR, or mark the client "not
+   published" in the tables.
 
 ## API shape
 

@@ -34,3 +34,5 @@ Connect receiver). One repo: a language-neutral `spec/` plus one project per lan
 - Language-specific conventions are in each client's CLAUDE.md
   (`clients/typescript/CLAUDE.md`).
 - Conventional Commits with a client scope: `feat(typescript): …`, `fix(spec): …`.
+- Releases are per client: tags `clients/<lang>/vX.Y.Z`, `.github/workflows/release-<lang>.yml`.
+  TypeScript: `bun run release` in `clients/typescript` (details in its CLAUDE.md).

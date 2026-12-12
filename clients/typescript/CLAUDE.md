@@ -20,9 +20,27 @@ https://developer.spotify.com/personal/documentation/soloist/reference/websocket
 - `bun run build`: tsdown via `vp pack` → `dist/{index,entry-node}.{mjs,cjs,d.mts,d.cts}`
 - `test/consumer-types/run.sh`: after a build, type-checks the packed package in a clean project
 - `bun run example:now-playing`: needs a running daemon with `--ws`
+- `bun run release` / `bun run release:dry`: see Releasing
 
-Published only as alpha prereleases (`publishConfig.tag: "alpha"`). No release automation yet.
 `task ci` in this directory runs everything CI runs.
+
+## Releasing
+
+- `bun run release:dry` — show the next version and its notes, change nothing
+- `bun run release` — runs check + tests, bumps `package.json`, prepends `CHANGELOG.md`, commits
+  `chore(release): @xtandard/xoloist vX`, tags `clients/typescript/vX` and pushes. No prompts, no
+  browser. Explicit version: `bun run release -- -r 0.1.0`.
+- The tag push triggers `.github/workflows/release-typescript.yml`: checks, build, consumer types,
+  `npm publish --provenance` (dist-tag = preid for prereleases, e.g. `alpha`; `latest` otherwise)
+  and the GitHub release (prerelease for `-` versions) with this version's CHANGELOG section.
+- `scripts/release.ts` is changelogen scoped to this client: only commits touching
+  `clients/typescript/` or `spec/`, only `clients/typescript/v*` tags. Version rules: prerelease →
+  next prerelease (`0.0.1-alpha.0` → `0.0.1-alpha.1`); breaking/feat → minor; else patch. Leave
+  prerelease with `-r 0.1.0`.
+- npm auth is trusted publishing (OIDC), no NPM_TOKEN. Set up once on npmjs.com with
+  `npx npm@11 trust github @xtandard/xoloist --repo xantiagoma/xoloist --file release-typescript.yml --allow-publish`.
+- Re-publish a tag after a failure (idempotent: skips npm if the version exists):
+  `gh workflow run release-typescript.yml -f tag=clients/typescript/v0.0.2`.
 
 ## Config
 
