@@ -82,7 +82,8 @@ jobs:
         run: |
           version="${TAG#clients/typescript/v}"
           # This version's section of CHANGELOG.md.
-          awk -v h="## ${TAG}" '$0 == h {on=1; next} on && /^## / {exit} on' CHANGELOG.md > notes.md
+          touch notes.md
+          [ -f CHANGELOG.md ] && awk -v h="## ${TAG}" '$0 == h {on=1; next} on && /^## / {exit} on' CHANGELOG.md > notes.md
           [ -s notes.md ] || echo "See CHANGELOG.md" > notes.md
           flags=(--title "@xtandard/xoloist v${version}" --notes-file notes.md)
           case "$version" in *-*) flags+=(--prerelease --latest=false) ;; *) flags+=(--latest) ;; esac
