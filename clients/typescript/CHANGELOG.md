@@ -1,5 +1,17 @@
 # Changelog
 
+## clients/typescript/v0.1.1
+
+[compare changes](https://github.com/xantiagoma/xoloist/compare/clients/typescript/v0.1.0...clients/typescript/v0.1.1)
+
+### 📖 Documentation
+
+- AGENTS.md with everything learned; live verification scripts ([71fc1d0](https://github.com/xantiagoma/xoloist/commit/71fc1d0))
+
+### ❤️ Contributors
+
+- Santiago Montoya ([@xantiagoma](https://github.com/xantiagoma))
+
 ## clients/typescript/v0.1.0
 
 [compare changes](https://github.com/xantiagoma/xoloist/compare/clients/typescript/v0.0.1...clients/typescript/v0.1.0)
