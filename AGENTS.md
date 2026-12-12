@@ -33,7 +33,9 @@ Spotify app ──Spotify Connect──▶ soloist (Spotify's binary) ──▶ 
   - `conformance/cases.json` — op → expected wire messages and outcome, run by every client
   - `fake-daemon/main.ts` — THE fake Soloist (Bun): WebSocket + HTTP control, isolated sessions
   - `scripts/` — `check.ts` (spec consistency), `validate-trace.ts`, `sanitize-trace.ts`
-- `clients/<lang>/` — a normal project per ecosystem: `mise.toml`, `Taskfile.yml` (`ci` task),
+- `clients/<lang>/` — a normal project per ecosystem (each client's README is its public API
+  reference: protocol commands plus the client-side layer of reconnect, cancellation,
+  `applied` waits, snapshot and streams; see `clients/README.md#api-shape`): `mise.toml`, `Taskfile.yml` (`ci` task),
   README (registry page), `AGENTS.md`, LICENSE/NOTICE copies. `clients/README.md` has the
   checklist for adding a language and the cross-language API shape.
 - `docs/` — local-only background notes (gitignored).

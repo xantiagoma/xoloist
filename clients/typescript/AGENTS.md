@@ -6,6 +6,10 @@ WebSocket), repo rules, verifying against a real Soloist, release model.
 Protocol reference: https://developer.spotify.com/personal/documentation/soloist/reference/websocket-api
 and `../../spec/README.md` (including the real daemon's observed behaviour).
 
+The public API reference is `README.md` (Guide + API tables): reconnect, `{ signal, timeoutMs }`,
+`{ applied: true }`, `waitFor`, `events` / `snapshots` / `nowPlayingUpdates`, `nowPlaying`, `can`,
+`seekBy`. This file covers the internals and the traps behind them (Key Patterns).
+
 ## Tooling
 
 - **Package manager**: Bun (`bun install`, `bun run <script>`, `bunx <pkg>`)
