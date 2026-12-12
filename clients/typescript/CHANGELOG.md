@@ -1,5 +1,29 @@
 # Changelog
 
+## clients/typescript/v0.2.0
+
+[compare changes](https://github.com/xantiagoma/xoloist/compare/clients/typescript/v0.1.1...clients/typescript/v0.2.0)
+
+### 🚀 Enhancements
+
+- **typescript:** Reconnect, cancellation, applied controls and async iterators ([7cb6ee9](https://github.com/xantiagoma/xoloist/commit/7cb6ee9))
+- **typescript:** NowPlaying().isActive; document the device switch ([faa8236](https://github.com/xantiagoma/xoloist/commit/faa8236))
+- **typescript:** @xtandard/xoloist/daemon to manage the soloist process ([9a4b704](https://github.com/xantiagoma/xoloist/commit/9a4b704))
+
+### 🩹 Fixes
+
+- **typescript:** Demo starts and owns its Soloist; works with link-injecting extensions ([fb35c6d](https://github.com/xantiagoma/xoloist/commit/fb35c6d))
+- **typescript:** Demo banner hides once active and shows whenever inactive ([a19ec27](https://github.com/xantiagoma/xoloist/commit/a19ec27))
+
+### 📖 Documentation
+
+- Point agents to the README as the public API reference ([81450a5](https://github.com/xantiagoma/xoloist/commit/81450a5))
+- **typescript:** Web demo with live now-playing, controls and daemon panel ([15f1371](https://github.com/xantiagoma/xoloist/commit/15f1371))
+
+### ❤️ Contributors
+
+- Santiago Montoya ([@xantiagoma](https://github.com/xantiagoma))
+
 ## clients/typescript/v0.1.1
 
 [compare changes](https://github.com/xantiagoma/xoloist/compare/clients/typescript/v0.1.0...clients/typescript/v0.1.1)
