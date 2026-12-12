@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>xoloist demo</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>xoloist <span>demo</span></h1>
+      <div id="badges"></div>
+    </header>
+
+    <main>
+      <section class="card player">
+        <div id="elsewhere" class="banner" hidden>
+          Playing on another device. <button data-action="activate">Play here</button>
+        </div>
+        <div class="np">
+          <div class="cover"><img id="cover" alt="" /></div>
+          <div class="meta">
+            <div id="status" class="status"></div>
+            <h2 id="title">—</h2>
+            <p id="artists"></p>
+            <p id="album" class="muted"></p>
+          </div>
+        </div>
+
+        <div class="progress">
+          <span id="pos">0:00</span>
+          <div id="bar" class="bar" title="Click to seek"><div id="fill"></div></div>
+          <span id="dur">0:00</span>
+        </div>
+
+        <div class="controls">
+          <button data-action="seekBy" data-value="-15000" title="Back 15 s">⟲15</button>
+          <button data-action="prev" title="Previous">⏮</button>
+          <button data-action="toggle" id="toggle" class="primary" title="Play / pause">▶</button>
+          <button data-action="next" title="Next">⏭</button>
+          <button data-action="seekBy" data-value="15000" title="Forward 15 s">15⟳</button>
+        </div>
+
+        <div class="options">
+          <label class="volume"
+            >🔊 <input id="volume" type="range" min="0" max="100" /> <span id="volval"></span
+          ></label>
+          <button id="shuffle" class="toggle">🔀 Shuffle</button>
+          <button id="repeat" class="toggle">🔁 Repeat: off</button>
+        </div>
+
+        <form id="playuri" class="row">
+          <input name="uri" placeholder="spotify:album:… / spotify:playlist:… / spotify:track:…" />
+          <button>Play URI</button>
+        </form>
+        <p id="actions" class="muted small"></p>
+      </section>
+
+      <section class="card">
+        <h3>Up next</h3>
+        <ol id="queue"></ol>
+      </section>
+
+      <section class="card daemon">
+        <h3>Soloist daemon</h3>
+        <dl id="daemon"></dl>
+        <div class="row">
+          <button data-action="start" id="start">Start</button>
+          <button
+            data-action="stop"
+            id="stop"
+            class="danger"
+            data-confirm="Stop Soloist? Playback stops."
+          >
+            Stop
+          </button>
+          <button
+            data-action="pair"
+            data-confirm="Re-pair: stops Soloist and waits (2 min) until you pick the device in the Spotify app. Continue?"
+          >
+            Re-pair
+          </button>
+          <button data-action="deactivate">Deactivate</button>
+          <button data-action="refresh">↻</button>
+        </div>
+        <form id="apikey" class="row">
+          <input
+            name="key"
+            type="password"
+            autocomplete="off"
+            placeholder="New API key (saved with setup-api-key)"
+          />
+          <button>Save key</button>
+        </form>
+        <p id="busy" class="busy" hidden></p>
+      </section>
+
+      <section class="card log">
+        <h3>
+          Events
+          <label class="small muted"><input type="checkbox" id="showsync" /> position_sync</label>
+        </h3>
+        <ol id="log"></ol>
+      </section>
+    </main>
+
+    <div id="toasts"></div>
+    <script type="module" src="./app.ts"></script>
+  </body>
+</html>

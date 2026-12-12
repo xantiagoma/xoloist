@@ -25,6 +25,9 @@ The public API reference is `README.md` (Guide + API tables): reconnect, `{ sign
 - `bun run build`: tsdown via `vp pack` → `dist/{index,entry-node}.{mjs,cjs,d.mts,d.cts}`
 - `test/consumer-types/run.sh`: after a build, type-checks the packed package in a clean project
 - `bun run example:now-playing` / `bun run example:remote -- <cmd>`: need a running daemon with `--ws`
+- `bun run example:demo`: web control panel on http://localhost:3737 (Bun.serve + HTML import;
+  `examples/demo/`); uses every API incl. `/daemon`. Its Start/Stop/Re-pair/API-key buttons act on
+  the user's real Soloist
 - `bun run release` / `bun run release:dry`: see Releasing
 - `bun scripts/live-exercise.ts`: every command against a REAL Soloist (see the root AGENTS.md,
   "Verifying against a real Soloist"); changes playback

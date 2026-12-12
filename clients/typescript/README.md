@@ -79,7 +79,10 @@ client.on("track_changed", (event) => {
 ```
 
 See [`examples/`](https://github.com/xantiagoma/xoloist/tree/main/clients/typescript/examples):
-`now-playing.ts` follows playback, `remote.ts` is a tiny command-line remote.
+`now-playing.ts` follows playback, `remote.ts` is a tiny command-line remote, and `demo/` is a
+local web control panel (`bun run example:demo` → http://localhost:3737): live now-playing with
+progress, controls, queue, event log, and the daemon panel (version and expiry, start/stop,
+re-pair, API key).
 
 ### Find the local daemon
 

@@ -82,7 +82,8 @@
     "example:now-playing": "bun examples/now-playing.ts",
     "release": "bun scripts/release.ts",
     "release:dry": "bun scripts/release.ts --dry-run",
-    "example:remote": "bun examples/remote.ts"
+    "example:remote": "bun examples/remote.ts",
+    "example:demo": "bun examples/demo/server.ts"
   },
   "dependencies": {
     "@xtandard/lib": ">=0.10.0 <1"
