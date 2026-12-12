@@ -1,57 +1,1106 @@
 {
-  "$comment": "Server messages every client must parse without error, including tolerance cases (unknown values, extra fields, missing optional fields). SYNTHETIC: written from the docs, not recorded from a real daemon yet; replace or extend with recordings (`soloist ctl trace`).",
-  "messages": [
-    { "type": "auth_state", "logged_in": true, "is_active": false, "device_name": "Kitchen speaker" },
+  "$comment": "Server messages every client must parse. `recorded`: captured from Soloist 2.0.0 with `soloist ctl trace` (2026-12-12) and anonymized (names, ids, urls and uids replaced; structure untouched). `synthetic`: tolerance cases written by hand (unknown values, extra fields, episodes) plus message types the recording did not need to show.",
+  "recorded": [
+    {
+      "type": "auth_state",
+      "logged_in": false,
+      "is_active": false,
+      "device_name": "xoloist dev"
+    },
+    {
+      "type": "auth_state",
+      "logged_in": true,
+      "is_active": false,
+      "device_name": "xoloist dev"
+    },
+    {
+      "type": "track_changed",
+      "item": {
+        "uri": "spotify:track:TRx0000000000000000001",
+        "entity_type": "track",
+        "decorations": {
+          "playback": {
+            "duration_ms": 305827,
+            "content_ratings": []
+          }
+        }
+      }
+    },
+    {
+      "type": "playback_changed",
+      "status": "playing"
+    },
+    {
+      "type": "context_changed",
+      "context": {
+        "uri": "spotify:playlist:PLx0000000000000000002",
+        "entity_type": "playlist",
+        "decorations": {}
+      }
+    },
+    {
+      "type": "options_changed",
+      "options": {
+        "shuffle": true,
+        "repeat": "off",
+        "playback_speed": 1,
+        "modes": {
+          "context_enhancement": "NONE"
+        }
+      }
+    },
+    {
+      "type": "queue_changed",
+      "previous": [],
+      "upcoming": [
+        {
+          "uid": "uid1",
+          "source": "context",
+          "item": {
+            "uri": "spotify:track:TRx0000000000000000003",
+            "entity_type": "track",
+            "decorations": {
+              "playback": {
+                "duration_ms": 0,
+                "content_ratings": []
+              }
+            }
+          }
+        },
+        {
+          "uid": "uid2",
+          "source": "context",
+          "item": {
+            "uri": "spotify:track:TRx0000000000000000004",
+            "entity_type": "track",
+            "decorations": {
+              "playback": {
+                "duration_ms": 0,
+                "content_ratings": []
+              }
+            }
+          }
+        },
+        {
+          "uid": "uid3",
+          "source": "context",
+          "item": {
+            "uri": "spotify:track:TRx0000000000000000005",
+            "entity_type": "track",
+            "decorations": {
+              "playback": {
+                "duration_ms": 0,
+                "content_ratings": []
+              }
+            }
+          }
+        }
+      ]
+    },
     {
       "type": "playback_state",
       "status": "playing",
       "item": {
-        "uri": "spotify:track:2JRo0gjbX4GrCqBYdRohoo",
+        "uri": "spotify:track:TRx0000000000000000001",
         "entity_type": "track",
         "decorations": {
-          "identity": { "name": "Song" },
-          "visual_identity": { "cover": [{ "url": "https://i.scdn.co/image/x", "size": "default" }] },
-          "parent": { "entity": { "uri": "spotify:album:1", "entity_type": "album", "decorations": { "identity": { "name": "Album" } } } },
-          "creators": [{ "entity": { "uri": "spotify:artist:1", "entity_type": "artist", "decorations": { "identity": { "name": "Artist" } } } }],
-          "playback": { "duration_ms": 215000, "content_ratings": ["explicit"] }
+          "playback": {
+            "duration_ms": 305827,
+            "content_ratings": []
+          }
         }
       },
-      "context": { "uri": "spotify:playlist:37i9dQZF1DXcBWIGoYBM5M", "entity_type": "playlist" },
-      "position": { "position_ms": 42000, "timestamp_ms": 1765550000000, "speed": 1.0 },
-      "volume": 65,
-      "is_active": true,
-      "options": { "shuffle": true, "repeat": "context", "playback_speed": 1.0, "modes": { "context_enhancement": "RECOMMENDATION" } },
-      "available_actions": { "pause": {}, "seek": {}, "seek_forward": { "step_ms": 15000 }, "seek_backward": { "step_ms": 15000 }, "skip_next": {} }
+      "context": {
+        "uri": "spotify:playlist:PLx0000000000000000002",
+        "entity_type": "playlist",
+        "decorations": {}
+      },
+      "position": {
+        "position_ms": 0,
+        "timestamp_ms": 1797108286987,
+        "speed": 1
+      },
+      "volume": 40,
+      "is_active": false,
+      "options": {
+        "shuffle": true,
+        "repeat": "off",
+        "playback_speed": 1,
+        "modes": {
+          "context_enhancement": "NONE"
+        }
+      },
+      "available_actions": {
+        "add_to_queue": {},
+        "pause": {},
+        "seek": {},
+        "seek_backward": {
+          "step_ms": 15000
+        },
+        "seek_forward": {
+          "step_ms": 15000
+        },
+        "set_repeat": {},
+        "shuffle": {},
+        "skip_next": {}
+      }
+    },
+    {
+      "type": "position_sync",
+      "position": {
+        "position_ms": 0,
+        "timestamp_ms": 1797108286987,
+        "speed": 1
+      }
+    },
+    {
+      "type": "playback_changed",
+      "status": "idle"
+    },
+    {
+      "type": "context_changed",
+      "context": {
+        "uri": "",
+        "entity_type": "",
+        "decorations": {}
+      }
+    },
+    {
+      "type": "options_changed",
+      "options": {
+        "shuffle": false,
+        "repeat": "off",
+        "playback_speed": 1,
+        "modes": {}
+      }
     },
     {
       "type": "playback_state",
       "status": "idle",
-      "item": { "uri": "", "entity_type": "" },
-      "context": { "uri": "", "entity_type": "" },
-      "position": { "position_ms": 0, "timestamp_ms": 1765550000000, "speed": 0 },
-      "volume": 50,
+      "item": {
+        "uri": "",
+        "entity_type": "",
+        "decorations": {}
+      },
+      "context": {
+        "uri": "",
+        "entity_type": "",
+        "decorations": {}
+      },
+      "position": {
+        "position_ms": 118,
+        "timestamp_ms": 1797108287106,
+        "speed": 0
+      },
+      "volume": 40,
       "is_active": false,
-      "options": { "shuffle": false, "repeat": "off", "playback_speed": 1.0, "modes": {} },
-      "available_actions": {}
+      "options": {
+        "shuffle": false,
+        "repeat": "off",
+        "playback_speed": 1,
+        "modes": {}
+      },
+      "available_actions": {
+        "add_to_queue": {},
+        "seek": {},
+        "seek_backward": {
+          "step_ms": 15000
+        },
+        "seek_forward": {
+          "step_ms": 15000
+        },
+        "set_repeat": {},
+        "shuffle": {}
+      }
     },
-    { "type": "track_changed", "item": { "uri": "spotify:episode:1", "entity_type": "episode", "decorations": { "parent": { "entity": { "entity_type": "show" } } } } },
-    { "type": "track_changed", "item": { "uri": "spotify:ad:1", "entity_type": "some_future_type", "extra_field": 1 } },
-    { "type": "playback_changed", "status": "buffering" },
-    { "type": "playback_changed", "status": "some_future_status" },
-    { "type": "volume_changed", "volume": 0 },
-    { "type": "device_changed", "is_active": true, "device_name": "Kitchen speaker" },
-    { "type": "context_changed", "context": { "uri": "spotify:album:1", "entity_type": "album" } },
-    { "type": "options_changed", "options": { "shuffle": false, "repeat": "track", "playback_speed": 1.5, "modes": { "future_mode": true } } },
-    { "type": "position_sync", "position": { "position_ms": 120500, "timestamp_ms": 1765550001234, "speed": 1.0 } },
+    {
+      "type": "position_sync",
+      "position": {
+        "position_ms": 118,
+        "timestamp_ms": 1797108287106,
+        "speed": 0
+      }
+    },
+    {
+      "type": "playback_changed",
+      "status": "buffering"
+    },
+    {
+      "type": "playback_state",
+      "status": "buffering",
+      "item": {
+        "uri": "spotify:track:TRx0000000000000000001",
+        "entity_type": "track",
+        "decorations": {
+          "identity": {
+            "name": "Name 3"
+          },
+          "visual_identity": {
+            "cover": [
+              {
+                "url": "https://i.scdn.co/image/example1",
+                "size": "small"
+              },
+              {
+                "url": "https://i.scdn.co/image/example2",
+                "size": "default"
+              },
+              {
+                "url": "https://i.scdn.co/image/example3",
+                "size": "large"
+              },
+              {
+                "url": "https://i.scdn.co/image/example3",
+                "size": "xlarge"
+              }
+            ]
+          },
+          "parent": {
+            "entity": {
+              "uri": "spotify:album:ALx0000000000000000006",
+              "entity_type": "album",
+              "decorations": {
+                "identity": {
+                  "name": "Name 1"
+                }
+              }
+            }
+          },
+          "creators": [
+            {
+              "entity": {
+                "uri": "spotify:artist:ARx0000000000000000007",
+                "entity_type": "artist",
+                "decorations": {
+                  "identity": {
+                    "name": "Name 2"
+                  }
+                }
+              }
+            }
+          ],
+          "playback": {
+            "duration_ms": 305826,
+            "content_ratings": []
+          }
+        }
+      },
+      "context": {
+        "uri": "spotify:playlist:PLx0000000000000000002",
+        "entity_type": "playlist",
+        "decorations": {
+          "identity": {
+            "name": "Name 4"
+          }
+        }
+      },
+      "position": {
+        "position_ms": 0,
+        "timestamp_ms": 1797108288726,
+        "speed": 0
+      },
+      "volume": 40,
+      "is_active": false,
+      "options": {
+        "shuffle": true,
+        "repeat": "off",
+        "playback_speed": 1,
+        "modes": {
+          "context_enhancement": "NONE"
+        }
+      },
+      "available_actions": {
+        "add_to_queue": {},
+        "pause": {},
+        "seek": {},
+        "seek_backward": {
+          "step_ms": 15000
+        },
+        "seek_forward": {
+          "step_ms": 15000
+        },
+        "set_repeat": {},
+        "shuffle": {},
+        "skip_next": {}
+      }
+    },
+    {
+      "type": "device_changed",
+      "is_active": true,
+      "device_name": "xoloist dev"
+    },
+    {
+      "type": "playback_state",
+      "status": "playing",
+      "item": {
+        "uri": "spotify:track:TRx0000000000000000001",
+        "entity_type": "track",
+        "decorations": {
+          "identity": {
+            "name": "Name 3"
+          },
+          "visual_identity": {
+            "cover": [
+              {
+                "url": "https://i.scdn.co/image/example1",
+                "size": "small"
+              },
+              {
+                "url": "https://i.scdn.co/image/example2",
+                "size": "default"
+              },
+              {
+                "url": "https://i.scdn.co/image/example3",
+                "size": "large"
+              },
+              {
+                "url": "https://i.scdn.co/image/example3",
+                "size": "xlarge"
+              }
+            ]
+          },
+          "parent": {
+            "entity": {
+              "uri": "spotify:album:ALx0000000000000000006",
+              "entity_type": "album",
+              "decorations": {
+                "identity": {
+                  "name": "Name 1"
+                }
+              }
+            }
+          },
+          "creators": [
+            {
+              "entity": {
+                "uri": "spotify:artist:ARx0000000000000000007",
+                "entity_type": "artist",
+                "decorations": {
+                  "identity": {
+                    "name": "Name 2"
+                  }
+                }
+              }
+            }
+          ],
+          "playback": {
+            "duration_ms": 305827,
+            "content_ratings": []
+          }
+        }
+      },
+      "context": {
+        "uri": "spotify:playlist:PLx0000000000000000002",
+        "entity_type": "playlist",
+        "decorations": {
+          "identity": {
+            "name": "Name 4"
+          }
+        }
+      },
+      "position": {
+        "position_ms": 8714,
+        "timestamp_ms": 1797108289334,
+        "speed": 1
+      },
+      "volume": 40,
+      "is_active": true,
+      "options": {
+        "shuffle": true,
+        "repeat": "off",
+        "playback_speed": 1,
+        "modes": {
+          "context_enhancement": "NONE"
+        }
+      },
+      "available_actions": {
+        "add_to_queue": {},
+        "pause": {},
+        "seek": {},
+        "seek_backward": {
+          "step_ms": 15000
+        },
+        "seek_forward": {
+          "step_ms": 15000
+        },
+        "set_repeat": {},
+        "shuffle": {},
+        "skip_next": {}
+      }
+    },
+    {
+      "type": "playback_changed",
+      "status": "paused"
+    },
+    {
+      "type": "playback_state",
+      "status": "paused",
+      "item": {
+        "uri": "spotify:track:TRx0000000000000000001",
+        "entity_type": "track",
+        "decorations": {
+          "identity": {
+            "name": "Name 3"
+          },
+          "visual_identity": {
+            "cover": [
+              {
+                "url": "https://i.scdn.co/image/example1",
+                "size": "small"
+              },
+              {
+                "url": "https://i.scdn.co/image/example2",
+                "size": "default"
+              },
+              {
+                "url": "https://i.scdn.co/image/example3",
+                "size": "large"
+              },
+              {
+                "url": "https://i.scdn.co/image/example3",
+                "size": "xlarge"
+              }
+            ]
+          },
+          "parent": {
+            "entity": {
+              "uri": "spotify:album:ALx0000000000000000006",
+              "entity_type": "album",
+              "decorations": {
+                "identity": {
+                  "name": "Name 1"
+                }
+              }
+            }
+          },
+          "creators": [
+            {
+              "entity": {
+                "uri": "spotify:artist:ARx0000000000000000007",
+                "entity_type": "artist",
+                "decorations": {
+                  "identity": {
+                    "name": "Name 2"
+                  }
+                }
+              }
+            }
+          ],
+          "playback": {
+            "duration_ms": 305827,
+            "content_ratings": []
+          }
+        }
+      },
+      "context": {
+        "uri": "spotify:playlist:PLx0000000000000000002",
+        "entity_type": "playlist",
+        "decorations": {
+          "identity": {
+            "name": "Name 4"
+          }
+        }
+      },
+      "position": {
+        "position_ms": 47393,
+        "timestamp_ms": 1797108328191,
+        "speed": 0
+      },
+      "volume": 40,
+      "is_active": true,
+      "options": {
+        "shuffle": true,
+        "repeat": "off",
+        "playback_speed": 1,
+        "modes": {
+          "context_enhancement": "NONE"
+        }
+      },
+      "available_actions": {
+        "add_to_queue": {},
+        "play": {},
+        "seek": {},
+        "seek_backward": {
+          "step_ms": 15000
+        },
+        "seek_forward": {
+          "step_ms": 15000
+        },
+        "set_repeat": {},
+        "shuffle": {},
+        "skip_next": {}
+      }
+    },
+    {
+      "type": "volume_changed",
+      "volume": 35
+    },
+    {
+      "type": "playback_state",
+      "status": "buffering",
+      "item": {
+        "uri": "spotify:track:TRx0000000000000000001",
+        "entity_type": "track",
+        "decorations": {
+          "identity": {
+            "name": "Name 3"
+          },
+          "visual_identity": {
+            "cover": [
+              {
+                "url": "https://i.scdn.co/image/example1",
+                "size": "small"
+              },
+              {
+                "url": "https://i.scdn.co/image/example2",
+                "size": "default"
+              },
+              {
+                "url": "https://i.scdn.co/image/example3",
+                "size": "large"
+              },
+              {
+                "url": "https://i.scdn.co/image/example3",
+                "size": "xlarge"
+              }
+            ]
+          },
+          "parent": {
+            "entity": {
+              "uri": "spotify:album:ALx0000000000000000006",
+              "entity_type": "album",
+              "decorations": {
+                "identity": {
+                  "name": "Name 1"
+                }
+              }
+            }
+          },
+          "creators": [
+            {
+              "entity": {
+                "uri": "spotify:artist:ARx0000000000000000007",
+                "entity_type": "artist",
+                "decorations": {
+                  "identity": {
+                    "name": "Name 2"
+                  }
+                }
+              }
+            }
+          ],
+          "playback": {
+            "duration_ms": 305827,
+            "content_ratings": []
+          }
+        }
+      },
+      "context": {
+        "uri": "spotify:playlist:PLx0000000000000000002",
+        "entity_type": "playlist",
+        "decorations": {
+          "identity": {
+            "name": "Name 4"
+          }
+        }
+      },
+      "position": {
+        "position_ms": 30000,
+        "timestamp_ms": 1797108331554,
+        "speed": 0
+      },
+      "volume": 35,
+      "is_active": true,
+      "options": {
+        "shuffle": true,
+        "repeat": "off",
+        "playback_speed": 1,
+        "modes": {
+          "context_enhancement": "NONE"
+        }
+      },
+      "available_actions": {
+        "add_to_queue": {},
+        "pause": {},
+        "seek": {},
+        "seek_backward": {
+          "step_ms": 15000
+        },
+        "seek_forward": {
+          "step_ms": 15000
+        },
+        "set_repeat": {},
+        "shuffle": {},
+        "skip_next": {}
+      }
+    },
+    {
+      "type": "options_changed",
+      "options": {
+        "shuffle": true,
+        "repeat": "track",
+        "playback_speed": 1,
+        "modes": {
+          "context_enhancement": "NONE"
+        }
+      }
+    },
+    {
+      "type": "options_changed",
+      "options": {
+        "shuffle": true,
+        "repeat": "context",
+        "playback_speed": 1,
+        "modes": {
+          "context_enhancement": "NONE"
+        }
+      }
+    },
     {
       "type": "queue_changed",
-      "previous": [{ "uid": "u1", "source": "context", "item": { "uri": "spotify:track:p", "entity_type": "track" } }],
+      "previous": [
+        {
+          "uid": "uid4",
+          "source": "context",
+          "item": {
+            "uri": "spotify:track:TRx0000000000000000008",
+            "entity_type": "track",
+            "decorations": {
+              "identity": {
+                "name": "Name 5"
+              },
+              "visual_identity": {
+                "cover": [
+                  {
+                    "url": "https://i.scdn.co/image/example4",
+                    "size": "small"
+                  },
+                  {
+                    "url": "https://i.scdn.co/image/example5",
+                    "size": "default"
+                  },
+                  {
+                    "url": "https://i.scdn.co/image/example6",
+                    "size": "large"
+                  },
+                  {
+                    "url": "https://i.scdn.co/image/example6",
+                    "size": "xlarge"
+                  }
+                ]
+              },
+              "parent": {
+                "entity": {
+                  "uri": "spotify:album:ALx0000000000000000009",
+                  "entity_type": "album",
+                  "decorations": {
+                    "identity": {
+                      "name": "Name 5"
+                    }
+                  }
+                }
+              },
+              "creators": [
+                {
+                  "entity": {
+                    "uri": "spotify:artist:ARx0000000000000000010",
+                    "entity_type": "artist",
+                    "decorations": {
+                      "identity": {
+                        "name": "Name 6"
+                      }
+                    }
+                  }
+                }
+              ],
+              "playback": {
+                "duration_ms": 289000,
+                "content_ratings": []
+              }
+            }
+          }
+        },
+        {
+          "uid": "uid5",
+          "source": "context",
+          "item": {
+            "uri": "spotify:track:TRx0000000000000000011",
+            "entity_type": "track",
+            "decorations": {
+              "identity": {
+                "name": "Name 7"
+              },
+              "visual_identity": {
+                "cover": [
+                  {
+                    "url": "https://i.scdn.co/image/example7",
+                    "size": "small"
+                  },
+                  {
+                    "url": "https://i.scdn.co/image/example8",
+                    "size": "default"
+                  },
+                  {
+                    "url": "https://i.scdn.co/image/example9",
+                    "size": "large"
+                  },
+                  {
+                    "url": "https://i.scdn.co/image/example9",
+                    "size": "xlarge"
+                  }
+                ]
+              },
+              "parent": {
+                "entity": {
+                  "uri": "spotify:album:ALx0000000000000000012",
+                  "entity_type": "album",
+                  "decorations": {
+                    "identity": {
+                      "name": "Name 7"
+                    }
+                  }
+                }
+              },
+              "creators": [
+                {
+                  "entity": {
+                    "uri": "spotify:artist:ARx0000000000000000013",
+                    "entity_type": "artist",
+                    "decorations": {
+                      "identity": {
+                        "name": "Name 8"
+                      }
+                    }
+                  }
+                }
+              ],
+              "playback": {
+                "duration_ms": 200000,
+                "content_ratings": []
+              }
+            }
+          }
+        },
+        {
+          "uid": "uid6",
+          "source": "context",
+          "item": {
+            "uri": "spotify:track:TRx0000000000000000014",
+            "entity_type": "track",
+            "decorations": {
+              "identity": {
+                "name": "Name 12"
+              },
+              "visual_identity": {
+                "cover": [
+                  {
+                    "url": "https://i.scdn.co/image/example10",
+                    "size": "small"
+                  },
+                  {
+                    "url": "https://i.scdn.co/image/example11",
+                    "size": "default"
+                  },
+                  {
+                    "url": "https://i.scdn.co/image/example12",
+                    "size": "large"
+                  },
+                  {
+                    "url": "https://i.scdn.co/image/example12",
+                    "size": "xlarge"
+                  }
+                ]
+              },
+              "parent": {
+                "entity": {
+                  "uri": "spotify:album:ALx0000000000000000015",
+                  "entity_type": "album",
+                  "decorations": {
+                    "identity": {
+                      "name": "Name 9"
+                    }
+                  }
+                }
+              },
+              "creators": [
+                {
+                  "entity": {
+                    "uri": "spotify:artist:ARx0000000000000000016",
+                    "entity_type": "artist",
+                    "decorations": {
+                      "identity": {
+                        "name": "Name 10"
+                      }
+                    }
+                  }
+                },
+                {
+                  "entity": {
+                    "uri": "spotify:artist:ARx0000000000000000017",
+                    "entity_type": "artist",
+                    "decorations": {
+                      "identity": {
+                        "name": "Name 11"
+                      }
+                    }
+                  }
+                }
+              ],
+              "playback": {
+                "duration_ms": 258000,
+                "content_ratings": []
+              }
+            }
+          }
+        }
+      ],
       "upcoming": [
-        { "uid": "spotify:track:q", "source": "queue", "item": { "uri": "spotify:track:q", "entity_type": "track" } },
-        { "uid": "u3", "source": "autoplay", "item": { "uri": "spotify:track:r", "entity_type": "track" } }
+        {
+          "uid": "uid7",
+          "source": "context",
+          "item": {
+            "uri": "spotify:track:TRx0000000000000000018",
+            "entity_type": "track",
+            "decorations": {
+              "identity": {
+                "name": "Name 15"
+              },
+              "visual_identity": {
+                "cover": [
+                  {
+                    "url": "https://i.scdn.co/image/example13",
+                    "size": "small"
+                  },
+                  {
+                    "url": "https://i.scdn.co/image/example14",
+                    "size": "default"
+                  },
+                  {
+                    "url": "https://i.scdn.co/image/example15",
+                    "size": "large"
+                  },
+                  {
+                    "url": "https://i.scdn.co/image/example15",
+                    "size": "xlarge"
+                  }
+                ]
+              },
+              "parent": {
+                "entity": {
+                  "uri": "spotify:album:ALx0000000000000000019",
+                  "entity_type": "album",
+                  "decorations": {
+                    "identity": {
+                      "name": "Name 13"
+                    }
+                  }
+                }
+              },
+              "creators": [
+                {
+                  "entity": {
+                    "uri": "spotify:artist:ARx0000000000000000020",
+                    "entity_type": "artist",
+                    "decorations": {
+                      "identity": {
+                        "name": "Name 14"
+                      }
+                    }
+                  }
+                }
+              ],
+              "playback": {
+                "duration_ms": 174000,
+                "content_ratings": [
+                  "explicit"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "uid": "uid8",
+          "source": "context",
+          "item": {
+            "uri": "spotify:track:TRx0000000000000000021",
+            "entity_type": "track",
+            "decorations": {
+              "identity": {
+                "name": "Name 19"
+              },
+              "visual_identity": {
+                "cover": [
+                  {
+                    "url": "https://i.scdn.co/image/example16",
+                    "size": "small"
+                  },
+                  {
+                    "url": "https://i.scdn.co/image/example17",
+                    "size": "default"
+                  },
+                  {
+                    "url": "https://i.scdn.co/image/example18",
+                    "size": "large"
+                  },
+                  {
+                    "url": "https://i.scdn.co/image/example18",
+                    "size": "xlarge"
+                  }
+                ]
+              },
+              "parent": {
+                "entity": {
+                  "uri": "spotify:album:ALx0000000000000000022",
+                  "entity_type": "album",
+                  "decorations": {
+                    "identity": {
+                      "name": "Name 16"
+                    }
+                  }
+                }
+              },
+              "creators": [
+                {
+                  "entity": {
+                    "uri": "spotify:artist:ARx0000000000000000023",
+                    "entity_type": "artist",
+                    "decorations": {
+                      "identity": {
+                        "name": "Name 17"
+                      }
+                    }
+                  }
+                },
+                {
+                  "entity": {
+                    "uri": "spotify:artist:ARx0000000000000000024",
+                    "entity_type": "artist",
+                    "decorations": {
+                      "identity": {
+                        "name": "Name 18"
+                      }
+                    }
+                  }
+                }
+              ],
+              "playback": {
+                "duration_ms": 194000,
+                "content_ratings": [
+                  "explicit"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "uid": "uid9",
+          "source": "context",
+          "item": {
+            "uri": "spotify:track:TRx0000000000000000025",
+            "entity_type": "track",
+            "decorations": {
+              "identity": {
+                "name": "Name 22"
+              },
+              "visual_identity": {
+                "cover": [
+                  {
+                    "url": "https://i.scdn.co/image/example19",
+                    "size": "small"
+                  },
+                  {
+                    "url": "https://i.scdn.co/image/example20",
+                    "size": "default"
+                  },
+                  {
+                    "url": "https://i.scdn.co/image/example21",
+                    "size": "large"
+                  },
+                  {
+                    "url": "https://i.scdn.co/image/example21",
+                    "size": "xlarge"
+                  }
+                ]
+              },
+              "parent": {
+                "entity": {
+                  "uri": "spotify:album:ALx0000000000000000026",
+                  "entity_type": "album",
+                  "decorations": {
+                    "identity": {
+                      "name": "Name 20"
+                    }
+                  }
+                }
+              },
+              "creators": [
+                {
+                  "entity": {
+                    "uri": "spotify:artist:ARx0000000000000000027",
+                    "entity_type": "artist",
+                    "decorations": {
+                      "identity": {
+                        "name": "Name 21"
+                      }
+                    }
+                  }
+                }
+              ],
+              "playback": {
+                "duration_ms": 251000,
+                "content_ratings": []
+              }
+            }
+          }
+        }
       ]
+    }
+  ],
+  "synthetic": [
+    {
+      "type": "track_changed",
+      "item": {
+        "uri": "spotify:episode:1",
+        "entity_type": "episode",
+        "decorations": {
+          "parent": {
+            "entity": {
+              "entity_type": "show"
+            }
+          }
+        }
+      }
     },
-    { "type": "command_result", "command": "set_volume" },
-    { "type": "error", "message": "command requires authentication" }
+    {
+      "type": "track_changed",
+      "item": {
+        "uri": "spotify:ad:1",
+        "entity_type": "some_future_type",
+        "extra_field": 1
+      }
+    },
+    {
+      "type": "playback_changed",
+      "status": "some_future_status"
+    },
+    {
+      "type": "options_changed",
+      "options": {
+        "shuffle": false,
+        "repeat": "track",
+        "playback_speed": 1.5,
+        "modes": {
+          "future_mode": true
+        }
+      }
+    },
+    {
+      "type": "command_result",
+      "command": "set_volume"
+    },
+    {
+      "type": "error",
+      "message": "command requires authentication"
+    }
   ]
 }

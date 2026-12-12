@@ -10,9 +10,9 @@
 
 ---
 
-Soloist runs as a daemon (`soloist --device-name … --api-key … --ws 127.0.0.1:9090`) and exposes a
+Soloist runs as a daemon (`soloist --device-name … --ws 127.0.0.1:9090`) and exposes a
 small JSON-over-WebSocket API: ~15 commands (play, pause, seek, volume, queue, …) and ~12 events.
-xoloist provides typed clients for it.
+xoloist provides typed clients for it, tested against Soloist 2.0.0.
 
 ## Clients
 

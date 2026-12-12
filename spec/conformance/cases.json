@@ -4,226 +4,612 @@
     {
       "id": "connect_logged_in",
       "op": "connect",
-      "expect": { "result": { "type": "auth_state", "logged_in": true, "device_name": "Kitchen" }, "sent": [] }
+      "expect": {
+        "result": {
+          "type": "auth_state",
+          "logged_in": true,
+          "device_name": "Kitchen"
+        },
+        "sent": []
+      }
     },
     {
       "id": "connect_logged_out",
-      "scenario": { "logged_in": false },
+      "scenario": {
+        "logged_in": false
+      },
       "op": "connect",
-      "expect": { "result": { "type": "auth_state", "logged_in": false }, "sent": [] }
+      "expect": {
+        "result": {
+          "type": "auth_state",
+          "logged_in": false
+        },
+        "sent": []
+      }
     },
     {
       "id": "get_auth_state",
       "op": "get_auth_state",
       "expect": {
-        "result": { "type": "auth_state", "logged_in": true },
-        "sent": [{ "type": "command", "command": "get_auth_state" }]
+        "result": {
+          "type": "auth_state",
+          "logged_in": true
+        },
+        "sent": [
+          {
+            "type": "command",
+            "command": "get_auth_state"
+          }
+        ]
       }
     },
     {
       "id": "get_state",
       "op": "get_state",
       "expect": {
-        "result": { "type": "playback_state", "status": "playing", "volume": 40, "options": { "repeat": "off" } },
-        "sent": [{ "type": "command", "command": "get_state" }]
+        "result": {
+          "type": "playback_state",
+          "status": "playing",
+          "volume": 40,
+          "options": {
+            "repeat": "off"
+          }
+        },
+        "sent": [
+          {
+            "type": "command",
+            "command": "get_state"
+          }
+        ]
       }
     },
     {
       "id": "get_queue_all",
       "op": "get_queue",
       "expect": {
-        "result": { "type": "queue_changed", "previous": [], "upcoming": [{ "uid": "a" }, { "uid": "b" }, { "uid": "c" }, { "uid": "d" }] },
-        "sent": [{ "type": "command", "command": "get_queue" }]
+        "result": {
+          "type": "queue_changed",
+          "previous": [],
+          "upcoming": [
+            {
+              "uid": "a"
+            },
+            {
+              "uid": "b"
+            },
+            {
+              "uid": "c"
+            },
+            {
+              "uid": "d"
+            }
+          ]
+        },
+        "sent": [
+          {
+            "type": "command",
+            "command": "get_queue"
+          }
+        ]
       }
     },
     {
       "id": "get_queue_limit",
       "op": "get_queue",
-      "args": { "limit": 2 },
+      "args": {
+        "limit": 2
+      },
       "expect": {
-        "result": { "type": "queue_changed", "upcoming": [{ "uid": "a" }, { "uid": "b" }] },
-        "sent": [{ "type": "command", "command": "get_queue", "limit": 2 }]
+        "result": {
+          "type": "queue_changed",
+          "upcoming": [
+            {
+              "uid": "a"
+            },
+            {
+              "uid": "b"
+            }
+          ]
+        },
+        "sent": [
+          {
+            "type": "command",
+            "command": "get_queue",
+            "limit": 2
+          }
+        ]
       }
     },
     {
       "id": "get_queue_negative_limit",
       "op": "get_queue",
-      "args": { "limit": -1 },
-      "expect": { "error": "invalid_argument", "sent": [] }
+      "args": {
+        "limit": -1
+      },
+      "expect": {
+        "error": "invalid_argument",
+        "sent": []
+      }
     },
     {
       "id": "get_state_requires_login",
-      "scenario": { "logged_in": false },
+      "scenario": {
+        "logged_in": false
+      },
       "op": "get_state",
       "expect": {
         "error": "server_error",
         "message": "command requires authentication",
-        "sent": [{ "type": "command", "command": "get_state" }]
+        "sent": [
+          {
+            "type": "command",
+            "command": "get_state"
+          }
+        ]
       }
     },
     {
       "id": "play_resume",
       "op": "play",
-      "expect": { "ok": true, "sent": [{ "type": "command", "command": "play" }] }
+      "expect": {
+        "ok": true,
+        "sent": [
+          {
+            "type": "command",
+            "command": "play"
+          }
+        ]
+      }
     },
     {
       "id": "play_uri",
       "op": "play",
-      "args": { "uri": "spotify:playlist:37i9dQZF1DXcBWIGoYBM5M" },
-      "expect": { "ok": true, "sent": [{ "type": "command", "command": "play", "uri": "spotify:playlist:37i9dQZF1DXcBWIGoYBM5M" }] }
+      "args": {
+        "uri": "spotify:playlist:37i9dQZF1DXcBWIGoYBM5M"
+      },
+      "expect": {
+        "ok": true,
+        "sent": [
+          {
+            "type": "command",
+            "command": "play",
+            "uri": "spotify:playlist:37i9dQZF1DXcBWIGoYBM5M"
+          }
+        ]
+      }
     },
-    { "id": "pause", "op": "pause", "expect": { "ok": true, "sent": [{ "type": "command", "command": "pause" }] } },
-    { "id": "skip_next", "op": "skip_next", "expect": { "ok": true, "sent": [{ "type": "command", "command": "skip_next" }] } },
-    { "id": "skip_prev", "op": "skip_prev", "expect": { "ok": true, "sent": [{ "type": "command", "command": "skip_prev" }] } },
+    {
+      "id": "pause",
+      "op": "pause",
+      "expect": {
+        "ok": true,
+        "sent": [
+          {
+            "type": "command",
+            "command": "pause"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skip_next",
+      "op": "skip_next",
+      "expect": {
+        "ok": true,
+        "sent": [
+          {
+            "type": "command",
+            "command": "skip_next"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skip_prev",
+      "op": "skip_prev",
+      "expect": {
+        "ok": true,
+        "sent": [
+          {
+            "type": "command",
+            "command": "skip_prev"
+          }
+        ]
+      }
+    },
     {
       "id": "seek",
       "op": "seek",
-      "args": { "position_ms": 30000 },
-      "expect": { "ok": true, "sent": [{ "type": "command", "command": "seek", "position_ms": 30000 }] }
+      "args": {
+        "position_ms": 30000
+      },
+      "expect": {
+        "ok": true,
+        "sent": [
+          {
+            "type": "command",
+            "command": "seek",
+            "position_ms": 30000
+          }
+        ]
+      }
     },
-    { "id": "seek_negative", "op": "seek", "args": { "position_ms": -1 }, "expect": { "error": "invalid_argument", "sent": [] } },
+    {
+      "id": "seek_negative",
+      "op": "seek",
+      "args": {
+        "position_ms": -1
+      },
+      "expect": {
+        "error": "invalid_argument",
+        "sent": []
+      }
+    },
     {
       "id": "set_volume",
       "op": "set_volume",
-      "args": { "volume": 50 },
-      "expect": { "ok": true, "sent": [{ "type": "command", "command": "set_volume", "volume": 50 }] }
+      "args": {
+        "volume": 50
+      },
+      "expect": {
+        "ok": true,
+        "sent": [
+          {
+            "type": "command",
+            "command": "set_volume",
+            "volume": 50
+          }
+        ]
+      }
     },
-    { "id": "set_volume_too_high", "op": "set_volume", "args": { "volume": 101 }, "expect": { "error": "invalid_argument", "sent": [] } },
-    { "id": "set_volume_fraction", "op": "set_volume", "args": { "volume": 1.5 }, "expect": { "error": "invalid_argument", "sent": [] } },
+    {
+      "id": "set_volume_too_high",
+      "op": "set_volume",
+      "args": {
+        "volume": 101
+      },
+      "expect": {
+        "error": "invalid_argument",
+        "sent": []
+      }
+    },
+    {
+      "id": "set_volume_fraction",
+      "op": "set_volume",
+      "args": {
+        "volume": 1.5
+      },
+      "expect": {
+        "error": "invalid_argument",
+        "sent": []
+      }
+    },
     {
       "id": "set_shuffle",
       "op": "set_shuffle",
-      "args": { "enabled": true },
-      "expect": { "ok": true, "sent": [{ "type": "command", "command": "set_shuffle", "enabled": true }] }
+      "args": {
+        "enabled": true
+      },
+      "expect": {
+        "ok": true,
+        "sent": [
+          {
+            "type": "command",
+            "command": "set_shuffle",
+            "enabled": true
+          }
+        ]
+      }
     },
     {
       "id": "set_repeat_off",
       "op": "set_repeat",
-      "args": { "mode": "off" },
+      "args": {
+        "mode": "off"
+      },
       "expect": {
         "ok": true,
         "sent": [
-          { "type": "command", "command": "set_repeat_track", "enabled": false },
-          { "type": "command", "command": "set_repeat_context", "enabled": false }
+          {
+            "type": "command",
+            "command": "set_repeat_track",
+            "enabled": false
+          },
+          {
+            "type": "command",
+            "command": "set_repeat_context",
+            "enabled": false
+          }
         ]
       }
     },
     {
       "id": "set_repeat_context",
       "op": "set_repeat",
-      "args": { "mode": "context" },
+      "args": {
+        "mode": "context"
+      },
       "expect": {
         "ok": true,
         "sent": [
-          { "type": "command", "command": "set_repeat_track", "enabled": false },
-          { "type": "command", "command": "set_repeat_context", "enabled": true }
+          {
+            "type": "command",
+            "command": "set_repeat_track",
+            "enabled": false
+          },
+          {
+            "type": "command",
+            "command": "set_repeat_context",
+            "enabled": true
+          }
         ]
       }
     },
     {
       "id": "set_repeat_track",
       "op": "set_repeat",
-      "args": { "mode": "track" },
+      "args": {
+        "mode": "track"
+      },
       "expect": {
         "ok": true,
         "sent": [
-          { "type": "command", "command": "set_repeat_context", "enabled": false },
-          { "type": "command", "command": "set_repeat_track", "enabled": true }
+          {
+            "type": "command",
+            "command": "set_repeat_context",
+            "enabled": false
+          },
+          {
+            "type": "command",
+            "command": "set_repeat_track",
+            "enabled": true
+          }
         ]
       }
     },
     {
       "id": "add_to_queue",
       "op": "add_to_queue",
-      "args": { "uri": "spotify:track:y" },
-      "expect": { "ok": true, "sent": [{ "type": "command", "command": "add_to_queue", "uri": "spotify:track:y" }] }
+      "args": {
+        "uri": "spotify:track:4uLU6hMCjMI75M1A2tKUQC"
+      },
+      "expect": {
+        "ok": true,
+        "sent": [
+          {
+            "type": "command",
+            "command": "add_to_queue",
+            "uri": "spotify:track:4uLU6hMCjMI75M1A2tKUQC"
+          }
+        ]
+      }
     },
     {
       "id": "add_to_queue_rejected",
       "op": "add_to_queue",
-      "args": { "uri": "spotify:album:z" },
+      "args": {
+        "uri": "spotify:album:z"
+      },
       "expect": {
         "error": "server_error",
-        "message": "invalid uri",
-        "sent": [{ "type": "command", "command": "add_to_queue", "uri": "spotify:album:z" }]
+        "message": "add_to_queue requires a valid Spotify track URI",
+        "sent": [
+          {
+            "type": "command",
+            "command": "add_to_queue",
+            "uri": "spotify:album:z"
+          }
+        ]
       }
     },
-    { "id": "activate", "op": "activate", "expect": { "ok": true, "sent": [{ "type": "command", "command": "activate" }] } },
-    { "id": "deactivate", "op": "deactivate", "expect": { "ok": true, "sent": [{ "type": "command", "command": "deactivate" }] } },
+    {
+      "id": "activate",
+      "op": "activate",
+      "expect": {
+        "ok": true,
+        "sent": [
+          {
+            "type": "command",
+            "command": "activate"
+          }
+        ]
+      }
+    },
+    {
+      "id": "deactivate",
+      "op": "deactivate",
+      "expect": {
+        "ok": true,
+        "sent": [
+          {
+            "type": "command",
+            "command": "deactivate"
+          }
+        ]
+      }
+    },
     {
       "id": "custom_rejection",
-      "scenario": { "reject": { "pause": "nothing is playing" } },
+      "scenario": {
+        "reject": {
+          "pause": "nothing is playing"
+        }
+      },
       "op": "pause",
-      "expect": { "error": "server_error", "message": "nothing is playing", "sent": [{ "type": "command", "command": "pause" }] }
+      "expect": {
+        "error": "server_error",
+        "message": "nothing is playing",
+        "sent": [
+          {
+            "type": "command",
+            "command": "pause"
+          }
+        ]
+      }
     },
     {
       "id": "timeout",
-      "scenario": { "silent": true },
+      "scenario": {
+        "silent": true
+      },
       "op": "pause",
       "timeout_ms": 100,
-      "expect": { "error": "timeout", "sent": [{ "type": "command", "command": "pause" }] }
+      "expect": {
+        "error": "timeout",
+        "sent": [
+          {
+            "type": "command",
+            "command": "pause"
+          }
+        ]
+      }
     },
     {
       "id": "disconnect_rejects_pending",
-      "scenario": { "silent": true },
+      "scenario": {
+        "silent": true
+      },
       "op": "pause",
       "disconnect": true,
-      "expect": { "error": "connection", "sent": [{ "type": "command", "command": "pause" }] }
+      "expect": {
+        "error": "connection",
+        "sent": [
+          {
+            "type": "command",
+            "command": "pause"
+          }
+        ]
+      }
     },
     {
       "id": "snapshot_follows_events",
-      "requires": ["snapshot"],
+      "requires": [
+        "snapshot"
+      ],
       "broadcast": [
-        { "type": "volume_changed", "volume": 70 },
-        { "type": "playback_changed", "status": "paused" },
-        { "type": "track_changed", "item": { "uri": "spotify:track:next", "entity_type": "track" } },
-        { "type": "position_sync", "position": { "position_ms": 5000, "timestamp_ms": 1700000005000, "speed": 0 } }
+        {
+          "type": "volume_changed",
+          "volume": 70
+        },
+        {
+          "type": "playback_changed",
+          "status": "paused"
+        },
+        {
+          "type": "track_changed",
+          "item": {
+            "uri": "spotify:track:next",
+            "entity_type": "track"
+          }
+        },
+        {
+          "type": "position_sync",
+          "position": {
+            "position_ms": 5000,
+            "timestamp_ms": 1700000005000,
+            "speed": 0
+          }
+        }
       ],
       "op": "snapshot",
       "expect": {
         "result": {
           "volume": 70,
           "status": "paused",
-          "item": { "uri": "spotify:track:next" },
-          "position": { "position_ms": 5000, "speed": 0 }
+          "item": {
+            "uri": "spotify:track:next"
+          },
+          "position": {
+            "position_ms": 5000,
+            "speed": 0
+          }
         },
         "sent": []
       }
     },
     {
       "id": "snapshot_cleared_on_logout",
-      "requires": ["snapshot"],
-      "broadcast": [{ "type": "auth_state", "logged_in": false, "is_active": false, "device_name": "Kitchen" }],
+      "requires": [
+        "snapshot"
+      ],
+      "broadcast": [
+        {
+          "type": "auth_state",
+          "logged_in": false,
+          "is_active": false,
+          "device_name": "Kitchen"
+        }
+      ],
       "op": "snapshot",
-      "expect": { "result": null, "sent": [] }
+      "expect": {
+        "result": null,
+        "sent": []
+      }
     },
     {
       "id": "estimate_position_playing",
       "op": "estimate_position",
       "offline": true,
-      "args": { "position": { "position_ms": 1000, "timestamp_ms": 10000, "speed": 1 }, "now": 12500 },
-      "expect": { "result": 3500 }
+      "args": {
+        "position": {
+          "position_ms": 1000,
+          "timestamp_ms": 10000,
+          "speed": 1
+        },
+        "now": 12500
+      },
+      "expect": {
+        "result": 3500
+      }
     },
     {
       "id": "estimate_position_paused",
       "op": "estimate_position",
       "offline": true,
-      "args": { "position": { "position_ms": 1000, "timestamp_ms": 10000, "speed": 0 }, "now": 99000 },
-      "expect": { "result": 1000 }
+      "args": {
+        "position": {
+          "position_ms": 1000,
+          "timestamp_ms": 10000,
+          "speed": 0
+        },
+        "now": 99000
+      },
+      "expect": {
+        "result": 1000
+      }
     },
     {
       "id": "estimate_position_clamped",
       "op": "estimate_position",
       "offline": true,
-      "args": { "position": { "position_ms": 1000, "timestamp_ms": 10000, "speed": 1 }, "now": 1000000, "duration_ms": 200000 },
-      "expect": { "result": 200000 }
+      "args": {
+        "position": {
+          "position_ms": 1000,
+          "timestamp_ms": 10000,
+          "speed": 1
+        },
+        "now": 1000000,
+        "duration_ms": 200000
+      },
+      "expect": {
+        "result": 200000
+      }
     },
     {
       "id": "estimate_position_never_negative",
       "op": "estimate_position",
       "offline": true,
-      "args": { "position": { "position_ms": 1000, "timestamp_ms": 10000, "speed": 1 }, "now": 0 },
-      "expect": { "result": 0 }
+      "args": {
+        "position": {
+          "position_ms": 1000,
+          "timestamp_ms": 10000,
+          "speed": 1
+        },
+        "now": 0
+      },
+      "expect": {
+        "result": 0
+      }
     }
   ]
 }

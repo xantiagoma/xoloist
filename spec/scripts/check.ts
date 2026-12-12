@@ -20,7 +20,8 @@ const check = (validate: typeof server, value: unknown, where: string) => {
   if (!validate(value)) errors.push(`${where}: ${ajv.errorsText(validate.errors)}\n  ${JSON.stringify(value)}`);
 };
 
-fixtures.messages.forEach((m, i) => check(server, m, `fixtures/server-messages.json #${i}`));
+const fixtureMessages = [...fixtures.recorded, ...fixtures.synthetic];
+fixtureMessages.forEach((m, i) => check(server, m, `fixtures/server-messages.json #${i}`));
 check(server, defaults.auth_state, "fake-daemon/default-state.json auth_state");
 check(server, defaults.playback_state, "fake-daemon/default-state.json playback_state");
 check(server, { type: "queue_changed", ...defaults.queue }, "fake-daemon/default-state.json queue");
@@ -50,4 +51,4 @@ if (errors.length) {
   console.error(errors.join("\n"));
   process.exit(1);
 }
-console.log(`spec OK: ${fixtures.messages.length} fixtures, ${conformance.cases.length} conformance cases`);
+console.log(`spec OK: ${fixtures.recorded.length} recorded + ${fixtures.synthetic.length} synthetic fixtures, ${conformance.cases.length} conformance cases`);

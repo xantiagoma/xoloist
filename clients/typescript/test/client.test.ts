@@ -63,11 +63,12 @@ describe("events", () => {
     await changed;
     off();
 
+    // Like Soloist 2.0.0, set_volume broadcasts volume_changed before its command_result.
     expect(seen).toEqual([
-      "command_result",
       "volume_changed",
       "command_result",
       "volume_changed",
+      "command_result",
       "track_changed",
     ]);
     expect(client.playback).toMatchObject({ volume: 70, item: { uri: "spotify:track:next" } });

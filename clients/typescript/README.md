@@ -32,10 +32,13 @@ npm i @xtandard/xoloist
 
 ## Quick start
 
-Start Soloist with its WebSocket API enabled (it is off by default):
+Save your Soloist API key once (Soloist ≥ 1.4 reads it from stdin without echoing it), then
+start Soloist with its WebSocket API enabled (it is off by default) and pick the device in the
+Spotify app:
 
 ```bash
-soloist --device-name "Kitchen speaker" --api-key "$SOLOIST_API_KEY" --ws 127.0.0.1:9090
+soloist setup-api-key
+soloist --device-name "Kitchen speaker" --ws 127.0.0.1:9090
 ```
 
 ```ts
@@ -124,6 +127,13 @@ await client.setRepeat("track"); // "off" | "context" | "track"
 | `RangeError`             | invalid argument (e.g. volume outside 0–100), thrown before sending   |
 
 All except `RangeError` extend `SoloistError`.
+
+### Event order
+
+Soloist answers most control commands with `command_result` first and then their events, but
+`set_volume` sends `volume_changed` first. Register `once()` before sending if you wait for the
+event. The observed sequences are in the repo's
+[`spec/README.md`](https://github.com/xantiagoma/xoloist/blob/main/spec/README.md#observed-behaviour).
 
 ### How answers are matched
 
