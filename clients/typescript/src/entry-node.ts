@@ -81,11 +81,21 @@ export async function discoverSoloist(
   return { host, port, url: soloistUrl(host, port) };
 }
 
-/** Discovers the local daemon and connects to it. */
+/**
+ * Discovers the local daemon and connects to it. With `reconnect`, every attempt re-reads the
+ * data directory, so a Soloist restarted on a new port (`--ws 127.0.0.1:0`) is found again.
+ */
 export async function connectLocalSoloist(
   options: Omit<SoloistClientOptions, "url" | "host" | "port"> & { dataDir?: string } = {},
 ): Promise<SoloistClient> {
-  const { dataDir, ...clientOptions } = options;
+  const { dataDir, reconnect, ...clientOptions } = options;
   const { url } = await discoverSoloist({ dataDir });
-  return connectSoloist({ ...clientOptions, url });
+  const rediscover = async () => (await discoverSoloist({ dataDir })).url;
+  return connectSoloist({
+    ...clientOptions,
+    url,
+    reconnect: reconnect
+      ? { resolveUrl: rediscover, ...(reconnect === true ? {} : reconnect) }
+      : undefined,
+  });
 }

@@ -54,13 +54,18 @@ All tool configuration lives in `vite.config.ts`. Do NOT create separate vitest/
 src/
   index.ts        — main barrel (isomorphic, no node: imports)
   entry-node.ts   — `@xtandard/xoloist/node`: data-dir discovery (node:fs, node:os)
-  client.ts       — SoloistClient: connection, FIFO answer matching, commands, events
+  client.ts       — SoloistClient: connection + reconnect, FIFO answer matching, commands,
+                    applied waits, events and async iterators
+  now-playing.ts  — nowPlaying / coverUrl: flat display view of a snapshot (pure)
+  internal/async.ts — sleep, race (signal + timeout), backoffDelay, abortableIterator
   types.ts        — wire types: entities, events, commands, ReplyOf/EventOf
   state.ts        — applyEvent reducer, estimatePosition
   errors.ts       — SoloistError + Server/Timeout/Connection subclasses
 test/
   global-setup.ts — starts the shared fake daemon (../../spec/fake-daemon, Bun) once per run
-  helpers/fake-daemon.ts — opens an isolated fake-daemon session per test (HTTP control API)
+  helpers/fake-daemon.ts — opens an isolated fake-daemon session per test (HTTP control API,
+                    scenario() to change it mid-test)
+  async-api.test.ts — reconnect, cancellation, applied controls, waitFor, iterators
   conformance.test.ts — runs ../../spec/conformance/cases.json
   *.test.ts, types.test-d.ts
   consumer-types/ — check.ts + run.sh
@@ -82,8 +87,23 @@ examples/         — runnable with bun, excluded from tests
   plus deltas; a logout (`auth_state` with `logged_in: false`) clears it.
 - Control methods resolve on `command_result` = accepted, not applied. Real event order matters:
   `set_volume`'s `volume_changed` arrives BEFORE its `command_result`; seek and skips go through
-  `buffering`. So callers (and tests) must register `once()` before sending.
-- No reconnect logic yet: after a close, `connect()` again (the `events()` channel resets).
+  `buffering`. `{ applied: true }` registers its waiter before sending (`#control` /
+  `#appliedWaiter`); code waiting on events by hand must register `once()` before sending too.
+  "Applied" is a snapshot predicate (volume, shuffle, repeat, play()/pause() status) or "the next
+  full `playback_state`" (seek, skips, `play(uri)`, whose effect we can't predict exactly).
+- A timed-out/aborted command stays in `#pending` (its Completer is just rejected) so its late
+  answer is consumed instead of answering the next command. Don't "clean up" by removing it.
+- Two lifetimes: a socket close (`onClose`, fires on every drop) vs the client ending for good
+  (`#onEnd`: `close()`, drop without `reconnect`, reconnect gave up). `once`, `waitFor` and the
+  iterators only end/reject on the latter, so they survive reconnects. The `events()` channel is
+  closed only on the end, and reset by a later `connect()`.
+- Status turns `open` BEFORE the first `auth_state` is emitted (`beforeEmit` in `#handleMessage`):
+  Node's WebSocket delivers `auth_state` and `playback_state` in one tick, so setting it later
+  makes listeners see a stale status.
+- No `using` / `await using` in `src/`: Node 22 cannot parse it; don't rely on the build to down-level it.
+  Use try/finally (tests may use `using`).
+- `AbortSignal.any` (Node ≥ 20.3) combines the caller's signal with internal cancellation.
+- Async helpers not in `@xtandard/lib` live in `src/internal/async.ts` (candidates to upstream).
 - Public API changes need: TSDoc, README (API tables, guide), `clients/README.md` API-shape table
   if the concept is cross-language, a conformance case if behaviour is protocol-level.
 

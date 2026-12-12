@@ -16,6 +16,8 @@ export interface FakeDaemon {
   received(): Promise<SoloistCommand[]>;
   broadcast(event: SoloistEvent): Promise<void>;
   disconnect(): Promise<void>;
+  /** Replaces the session's scenario (e.g. to stop being silent). */
+  scenario(scenario: Scenario): Promise<void>;
 }
 
 /** Opens a fresh, isolated session on the shared fake daemon. */
@@ -35,6 +37,7 @@ export async function fakeDaemon(scenario: Scenario = {}): Promise<FakeDaemon> {
     received: () => call("GET", "received") as Promise<SoloistCommand[]>,
     broadcast: async (event) => void (await call("POST", "broadcast", event)),
     disconnect: async () => void (await call("POST", "disconnect")),
+    scenario: async (next) => void (await call("PUT", "scenario", next)),
   };
 }
 

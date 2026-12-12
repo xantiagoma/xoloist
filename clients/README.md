@@ -57,9 +57,12 @@ Python, MixedCaps in Go):
 | connect | `connectSoloist({ url })`, `client.connect()` | resolves with the initial `auth_state` |
 | queries | `getAuthState`, `getState`, `getQueue(limit?)` | answered by their own event |
 | controls | `play(uri?)`, `pause`, `skipNext`, `skipPrev`, `seek`, `setVolume`, `setShuffle`, `setRepeat(mode)`, `addToQueue`, `activate`, `deactivate` | resolve on `command_result` |
-| events | `on`, `once`, `events()` | any idiomatic stream/callback form |
-| snapshot (optional feature `snapshot`) | `client.playback` | last `playback_state` + deltas |
-| helpers | `estimatePosition` | pure; covered by `offline` conformance cases |
+| applied | `{ applied: true }` on controls, `waitFor(predicate)` | wait for the snapshot, not the reply; register before sending |
+| cancellation | `{ signal, timeoutMs }` per call | a timed-out command keeps its FIFO slot so its late answer is dropped |
+| reconnect | `reconnect: true \| { backoff…, maxAttempts, resolveUrl }`, `status`, `onStatus` | listeners/streams survive drops; re-discover the port |
+| events | `on`, `once`, `events()`, `snapshots()`, `nowPlayingUpdates()` | any idiomatic stream/callback form (async iterator, channel, Stream) |
+| snapshot (optional feature `snapshot`) | `client.playback`, `nowPlaying()`, `can(action)` | last `playback_state` + deltas |
+| helpers | `estimatePosition`, `nowPlaying`, `coverUrl` | pure; `estimatePosition` covered by `offline` conformance cases |
 | errors | `RangeError`, `SoloistServerError`, `SoloistTimeoutError`, `SoloistConnectionError` | conformance kinds `invalid_argument`, `server_error`, `timeout`, `connection` |
 | discovery | `@xtandard/xoloist/node`: `discoverSoloist`, `defaultDataDir` | reads `ws.addr` / `ws.port` from the data directory |
 

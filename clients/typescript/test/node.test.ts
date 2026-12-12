@@ -42,6 +42,26 @@ describe("discoverSoloist", () => {
     expect(client.authState?.logged_in).toBe(true);
   });
 
+  test("with reconnect, every attempt re-reads the data directory", async () => {
+    const [host, port] = inject("fakeDaemon").split(":") as [string, string];
+    dir = await mkdtemp(join(tmpdir(), "soloist-"));
+    await writeFile(join(dir, "ws.addr"), host);
+    await writeFile(join(dir, "ws.port"), port);
+    const client = await connectLocalSoloist({
+      dataDir: dir,
+      reconnect: { initialDelayMs: 5, maxDelayMs: 10, maxAttempts: 2 },
+    });
+    // Soloist "stopped": its files are gone. The daemon itself still listens, so only a client
+    // that re-reads the directory gives up instead of reconnecting.
+    await rm(join(dir, "ws.port"));
+    const closed = new Promise<void>((resolve) =>
+      client.onStatus((status) => status === "closed" && resolve()),
+    );
+    await fetch(`http://${host}:${port}/disconnect`, { method: "POST" });
+    await closed;
+    expect(client.connected).toBe(false);
+  });
+
   test("throws a connection error when the files are missing", async () => {
     dir = await mkdtemp(join(tmpdir(), "soloist-"));
     await expect(discoverSoloist({ dataDir: dir })).rejects.toBeInstanceOf(SoloistConnectionError);

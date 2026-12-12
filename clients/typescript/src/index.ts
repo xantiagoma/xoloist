@@ -11,7 +11,13 @@
 export { SoloistClient, connectSoloist, soloistUrl } from "./client.ts";
 export type {
   CloseInfo,
+  CommandOptions,
+  ConnectionStatus,
+  ControlOptions,
+  IterateOptions,
+  ReconnectOptions,
   SoloistClientOptions,
+  WaitOptions,
   WebSocketConstructor,
   WebSocketLike,
 } from "./client.ts";
@@ -21,6 +27,8 @@ export {
   SoloistServerError,
   SoloistTimeoutError,
 } from "./errors.ts";
+export { coverUrl, nowPlaying } from "./now-playing.ts";
+export type { NowPlaying } from "./now-playing.ts";
 export { applyEvent, estimatePosition } from "./state.ts";
 export type { PlaybackSnapshot } from "./state.ts";
 export type * from "./types.ts";

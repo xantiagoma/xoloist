@@ -25,6 +25,9 @@ the events. All 86 recorded events validated against the schema. The fake daemon
 - **seek / skip_next / skip_prev**: `playback_changed` `buffering`, `position_sync` (speed 0),
   `playback_state`, then `playing`, `position_sync` (speed 1), `playback_state`. Skips also send
   `queue_changed` first.
+- **available_actions** (2.0.0): `pause` while playing or `play` while paused, `seek`,
+  `seek_forward` / `seek_backward` (`step_ms: 15000`), `skip_next`, `skip_prev`, `add_to_queue`.
+  `shuffle` and `set_repeat` are never listed, although those commands work.
 - **set_shuffle / set_repeat_***: `options_changed` and `position_sync`; shuffle also reshuffles
   `queue_changed`. Each repeat command produces its own `options_changed`, so `setRepeat` shows
   an intermediate state.
