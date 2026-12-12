@@ -1,0 +1,309 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/xantiagoma/xoloist/spec/schema/soloist.schema.json",
+  "title": "Soloist WebSocket API",
+  "description": "JSON messages of the Spotify Soloist daemon's local WebSocket API (`soloist --ws ADDR:PORT`), written from https://developer.spotify.com/personal/documentation/soloist/reference/websocket-api. Server messages are tolerant (extra properties and unknown string values allowed); client commands are strict. Known values of open string fields are listed in `examples`.",
+  "oneOf": [{ "$ref": "#/$defs/ServerMessage" }, { "$ref": "#/$defs/ClientMessage" }],
+  "$defs": {
+    "ServerMessage": {
+      "oneOf": [
+        { "$ref": "#/$defs/AuthStateEvent" },
+        { "$ref": "#/$defs/PlaybackStateEvent" },
+        { "$ref": "#/$defs/TrackChangedEvent" },
+        { "$ref": "#/$defs/PlaybackChangedEvent" },
+        { "$ref": "#/$defs/VolumeChangedEvent" },
+        { "$ref": "#/$defs/DeviceChangedEvent" },
+        { "$ref": "#/$defs/ContextChangedEvent" },
+        { "$ref": "#/$defs/OptionsChangedEvent" },
+        { "$ref": "#/$defs/PositionSyncEvent" },
+        { "$ref": "#/$defs/QueueChangedEvent" },
+        { "$ref": "#/$defs/CommandResultEvent" },
+        { "$ref": "#/$defs/ErrorEvent" }
+      ]
+    },
+    "ClientMessage": {
+      "oneOf": [
+        { "$ref": "#/$defs/GetAuthStateCommand" },
+        { "$ref": "#/$defs/GetStateCommand" },
+        { "$ref": "#/$defs/GetQueueCommand" },
+        { "$ref": "#/$defs/PlayCommand" },
+        { "$ref": "#/$defs/PauseCommand" },
+        { "$ref": "#/$defs/SkipNextCommand" },
+        { "$ref": "#/$defs/SkipPrevCommand" },
+        { "$ref": "#/$defs/SeekCommand" },
+        { "$ref": "#/$defs/SetVolumeCommand" },
+        { "$ref": "#/$defs/SetShuffleCommand" },
+        { "$ref": "#/$defs/SetRepeatContextCommand" },
+        { "$ref": "#/$defs/SetRepeatTrackCommand" },
+        { "$ref": "#/$defs/AddToQueueCommand" },
+        { "$ref": "#/$defs/ActivateCommand" },
+        { "$ref": "#/$defs/DeactivateCommand" }
+      ]
+    },
+
+    "Volume": { "type": "integer", "minimum": 0, "maximum": 100 },
+    "EntityType": {
+      "type": "string",
+      "examples": ["track", "episode", "artist", "album", "playlist", "show", "ad", "unknown", ""]
+    },
+    "CoverImage": {
+      "type": "object",
+      "required": ["url", "size"],
+      "properties": {
+        "url": { "type": "string" },
+        "size": { "type": "string", "examples": ["small", "default", "large", "xlarge"] }
+      }
+    },
+    "Entity": {
+      "type": "object",
+      "description": "`uri` is \"\" when there is no top-level entity; nested entities may omit it.",
+      "required": ["entity_type"],
+      "properties": {
+        "uri": { "type": "string" },
+        "entity_type": { "$ref": "#/$defs/EntityType" },
+        "decorations": {
+          "type": "object",
+          "properties": {
+            "identity": { "type": "object", "properties": { "name": { "type": "string" } } },
+            "visual_identity": {
+              "type": "object",
+              "properties": { "cover": { "type": "array", "items": { "$ref": "#/$defs/CoverImage" } } }
+            },
+            "parent": {
+              "type": "object",
+              "required": ["entity"],
+              "properties": { "entity": { "$ref": "#/$defs/Entity" } }
+            },
+            "creators": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["entity"],
+                "properties": { "entity": { "$ref": "#/$defs/Entity" } }
+              }
+            },
+            "playback": {
+              "type": "object",
+              "properties": {
+                "duration_ms": { "type": "number" },
+                "content_ratings": { "type": "array", "items": { "type": "string" }, "examples": [["explicit"]] }
+              }
+            }
+          }
+        }
+      }
+    },
+    "PlaybackStatus": { "type": "string", "examples": ["idle", "playing", "paused", "buffering"] },
+    "RepeatMode": { "type": "string", "examples": ["off", "context", "track"] },
+    "PlaybackPosition": {
+      "type": "object",
+      "required": ["position_ms", "timestamp_ms", "speed"],
+      "properties": {
+        "position_ms": { "type": "number" },
+        "timestamp_ms": { "type": "number", "description": "Unix epoch ms, daemon clock." },
+        "speed": { "type": "number", "description": "0 means the position is not advancing." }
+      }
+    },
+    "PlaybackOptions": {
+      "type": "object",
+      "required": ["shuffle", "repeat", "playback_speed", "modes"],
+      "properties": {
+        "shuffle": { "type": "boolean" },
+        "repeat": { "$ref": "#/$defs/RepeatMode" },
+        "playback_speed": { "type": "number" },
+        "modes": {
+          "type": "object",
+          "properties": {
+            "context_enhancement": { "type": "string", "examples": ["NONE", "RECOMMENDATION"] }
+          }
+        }
+      }
+    },
+    "AvailableActions": {
+      "type": "object",
+      "description": "Keys are player actions allowed now (pause, play, seek, seek_forward, seek_backward, skip_next, skip_prev, add_to_queue, shuffle, set_repeat). Values are parameters, usually {}.",
+      "additionalProperties": {
+        "type": "object",
+        "properties": { "step_ms": { "type": "number" } }
+      }
+    },
+    "QueueEntry": {
+      "type": "object",
+      "required": ["uid", "source", "item"],
+      "properties": {
+        "uid": { "type": "string" },
+        "source": { "type": "string", "examples": ["context", "queue", "autoplay"] },
+        "item": { "$ref": "#/$defs/Entity" }
+      }
+    },
+
+    "AuthStateEvent": {
+      "type": "object",
+      "required": ["type", "logged_in", "is_active", "device_name"],
+      "properties": {
+        "type": { "const": "auth_state" },
+        "logged_in": { "type": "boolean" },
+        "is_active": { "type": "boolean" },
+        "device_name": { "type": "string" }
+      }
+    },
+    "PlaybackStateEvent": {
+      "type": "object",
+      "required": ["type", "status", "item", "context", "position", "volume", "is_active", "options", "available_actions"],
+      "properties": {
+        "type": { "const": "playback_state" },
+        "status": { "$ref": "#/$defs/PlaybackStatus" },
+        "item": { "$ref": "#/$defs/Entity" },
+        "context": { "$ref": "#/$defs/Entity" },
+        "position": { "$ref": "#/$defs/PlaybackPosition" },
+        "volume": { "type": "number" },
+        "is_active": { "type": "boolean" },
+        "options": { "$ref": "#/$defs/PlaybackOptions" },
+        "available_actions": { "$ref": "#/$defs/AvailableActions" }
+      }
+    },
+    "TrackChangedEvent": {
+      "type": "object",
+      "required": ["type", "item"],
+      "properties": { "type": { "const": "track_changed" }, "item": { "$ref": "#/$defs/Entity" } }
+    },
+    "PlaybackChangedEvent": {
+      "type": "object",
+      "required": ["type", "status"],
+      "properties": { "type": { "const": "playback_changed" }, "status": { "$ref": "#/$defs/PlaybackStatus" } }
+    },
+    "VolumeChangedEvent": {
+      "type": "object",
+      "required": ["type", "volume"],
+      "properties": { "type": { "const": "volume_changed" }, "volume": { "type": "number" } }
+    },
+    "DeviceChangedEvent": {
+      "type": "object",
+      "required": ["type", "is_active", "device_name"],
+      "properties": {
+        "type": { "const": "device_changed" },
+        "is_active": { "type": "boolean" },
+        "device_name": { "type": "string" }
+      }
+    },
+    "ContextChangedEvent": {
+      "type": "object",
+      "required": ["type", "context"],
+      "properties": { "type": { "const": "context_changed" }, "context": { "$ref": "#/$defs/Entity" } }
+    },
+    "OptionsChangedEvent": {
+      "type": "object",
+      "required": ["type", "options"],
+      "properties": { "type": { "const": "options_changed" }, "options": { "$ref": "#/$defs/PlaybackOptions" } }
+    },
+    "PositionSyncEvent": {
+      "type": "object",
+      "required": ["type", "position"],
+      "properties": { "type": { "const": "position_sync" }, "position": { "$ref": "#/$defs/PlaybackPosition" } }
+    },
+    "QueueChangedEvent": {
+      "type": "object",
+      "description": "Broadcasts carry at most 10 entries per side; get_queue answers with up to `limit`.",
+      "required": ["type", "previous", "upcoming"],
+      "properties": {
+        "type": { "const": "queue_changed" },
+        "previous": { "type": "array", "items": { "$ref": "#/$defs/QueueEntry" } },
+        "upcoming": { "type": "array", "items": { "$ref": "#/$defs/QueueEntry" } }
+      }
+    },
+    "CommandResultEvent": {
+      "type": "object",
+      "description": "The control command was accepted and dispatched, not necessarily applied.",
+      "required": ["type", "command"],
+      "properties": { "type": { "const": "command_result" }, "command": { "type": "string" } }
+    },
+    "ErrorEvent": {
+      "type": "object",
+      "description": "Sent only to the client whose message caused it; the connection stays open.",
+      "required": ["type", "message"],
+      "properties": { "type": { "const": "error" }, "message": { "type": "string" } }
+    },
+
+    "GetAuthStateCommand": { "$ref": "#/$defs/NoFieldCommand", "properties": { "command": { "const": "get_auth_state" } } },
+    "GetStateCommand": { "$ref": "#/$defs/NoFieldCommand", "properties": { "command": { "const": "get_state" } } },
+    "PauseCommand": { "$ref": "#/$defs/NoFieldCommand", "properties": { "command": { "const": "pause" } } },
+    "SkipNextCommand": { "$ref": "#/$defs/NoFieldCommand", "properties": { "command": { "const": "skip_next" } } },
+    "SkipPrevCommand": { "$ref": "#/$defs/NoFieldCommand", "properties": { "command": { "const": "skip_prev" } } },
+    "ActivateCommand": { "$ref": "#/$defs/NoFieldCommand", "properties": { "command": { "const": "activate" } } },
+    "DeactivateCommand": { "$ref": "#/$defs/NoFieldCommand", "properties": { "command": { "const": "deactivate" } } },
+    "NoFieldCommand": {
+      "type": "object",
+      "required": ["type", "command"],
+      "properties": { "type": { "const": "command" }, "command": { "type": "string" } },
+      "additionalProperties": false
+    },
+    "GetQueueCommand": {
+      "type": "object",
+      "description": "`limit` omitted or 0 returns the whole queue.",
+      "required": ["type", "command"],
+      "properties": {
+        "type": { "const": "command" },
+        "command": { "const": "get_queue" },
+        "limit": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "PlayCommand": {
+      "type": "object",
+      "description": "Resume, or start `uri` (track, album, playlist or episode).",
+      "required": ["type", "command"],
+      "properties": { "type": { "const": "command" }, "command": { "const": "play" }, "uri": { "type": "string" } },
+      "additionalProperties": false
+    },
+    "SeekCommand": {
+      "type": "object",
+      "required": ["type", "command", "position_ms"],
+      "properties": {
+        "type": { "const": "command" },
+        "command": { "const": "seek" },
+        "position_ms": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "SetVolumeCommand": {
+      "type": "object",
+      "required": ["type", "command", "volume"],
+      "properties": {
+        "type": { "const": "command" },
+        "command": { "const": "set_volume" },
+        "volume": { "$ref": "#/$defs/Volume" }
+      },
+      "additionalProperties": false
+    },
+    "SetShuffleCommand": { "$ref": "#/$defs/EnabledCommand", "properties": { "command": { "const": "set_shuffle" } } },
+    "SetRepeatContextCommand": {
+      "$ref": "#/$defs/EnabledCommand",
+      "properties": { "command": { "const": "set_repeat_context" } }
+    },
+    "SetRepeatTrackCommand": {
+      "$ref": "#/$defs/EnabledCommand",
+      "properties": { "command": { "const": "set_repeat_track" } }
+    },
+    "EnabledCommand": {
+      "type": "object",
+      "required": ["type", "command", "enabled"],
+      "properties": {
+        "type": { "const": "command" },
+        "command": { "type": "string" },
+        "enabled": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "AddToQueueCommand": {
+      "type": "object",
+      "description": "Track URIs only.",
+      "required": ["type", "command", "uri"],
+      "properties": {
+        "type": { "const": "command" },
+        "command": { "const": "add_to_queue" },
+        "uri": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

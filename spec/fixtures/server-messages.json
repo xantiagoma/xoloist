@@ -1,0 +1,57 @@
+{
+  "$comment": "Server messages every client must parse without error, including tolerance cases (unknown values, extra fields, missing optional fields). SYNTHETIC: written from the docs, not recorded from a real daemon yet; replace or extend with recordings (`soloist ctl trace`).",
+  "messages": [
+    { "type": "auth_state", "logged_in": true, "is_active": false, "device_name": "Kitchen speaker" },
+    {
+      "type": "playback_state",
+      "status": "playing",
+      "item": {
+        "uri": "spotify:track:2JRo0gjbX4GrCqBYdRohoo",
+        "entity_type": "track",
+        "decorations": {
+          "identity": { "name": "Song" },
+          "visual_identity": { "cover": [{ "url": "https://i.scdn.co/image/x", "size": "default" }] },
+          "parent": { "entity": { "uri": "spotify:album:1", "entity_type": "album", "decorations": { "identity": { "name": "Album" } } } },
+          "creators": [{ "entity": { "uri": "spotify:artist:1", "entity_type": "artist", "decorations": { "identity": { "name": "Artist" } } } }],
+          "playback": { "duration_ms": 215000, "content_ratings": ["explicit"] }
+        }
+      },
+      "context": { "uri": "spotify:playlist:37i9dQZF1DXcBWIGoYBM5M", "entity_type": "playlist" },
+      "position": { "position_ms": 42000, "timestamp_ms": 1765550000000, "speed": 1.0 },
+      "volume": 65,
+      "is_active": true,
+      "options": { "shuffle": true, "repeat": "context", "playback_speed": 1.0, "modes": { "context_enhancement": "RECOMMENDATION" } },
+      "available_actions": { "pause": {}, "seek": {}, "seek_forward": { "step_ms": 15000 }, "seek_backward": { "step_ms": 15000 }, "skip_next": {} }
+    },
+    {
+      "type": "playback_state",
+      "status": "idle",
+      "item": { "uri": "", "entity_type": "" },
+      "context": { "uri": "", "entity_type": "" },
+      "position": { "position_ms": 0, "timestamp_ms": 1765550000000, "speed": 0 },
+      "volume": 50,
+      "is_active": false,
+      "options": { "shuffle": false, "repeat": "off", "playback_speed": 1.0, "modes": {} },
+      "available_actions": {}
+    },
+    { "type": "track_changed", "item": { "uri": "spotify:episode:1", "entity_type": "episode", "decorations": { "parent": { "entity": { "entity_type": "show" } } } } },
+    { "type": "track_changed", "item": { "uri": "spotify:ad:1", "entity_type": "some_future_type", "extra_field": 1 } },
+    { "type": "playback_changed", "status": "buffering" },
+    { "type": "playback_changed", "status": "some_future_status" },
+    { "type": "volume_changed", "volume": 0 },
+    { "type": "device_changed", "is_active": true, "device_name": "Kitchen speaker" },
+    { "type": "context_changed", "context": { "uri": "spotify:album:1", "entity_type": "album" } },
+    { "type": "options_changed", "options": { "shuffle": false, "repeat": "track", "playback_speed": 1.5, "modes": { "future_mode": true } } },
+    { "type": "position_sync", "position": { "position_ms": 120500, "timestamp_ms": 1765550001234, "speed": 1.0 } },
+    {
+      "type": "queue_changed",
+      "previous": [{ "uid": "u1", "source": "context", "item": { "uri": "spotify:track:p", "entity_type": "track" } }],
+      "upcoming": [
+        { "uid": "spotify:track:q", "source": "queue", "item": { "uri": "spotify:track:q", "entity_type": "track" } },
+        { "uid": "u3", "source": "autoplay", "item": { "uri": "spotify:track:r", "entity_type": "track" } }
+      ]
+    },
+    { "type": "command_result", "command": "set_volume" },
+    { "type": "error", "message": "command requires authentication" }
+  ]
+}

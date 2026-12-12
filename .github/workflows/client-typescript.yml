@@ -1,0 +1,31 @@
+name: client-typescript
+
+# The TypeScript client (clients/typescript): lint, format, typecheck, tests (incl. the shared
+# conformance cases against spec/fake-daemon), build, consumer types and a pack dry run.
+# Locally: `task -d clients/typescript ci`.
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - 'clients/typescript/**'
+      - 'spec/**'
+      - '.github/workflows/client-typescript.yml'
+  pull_request:
+    paths: *paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: client-typescript-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ci:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v3
+        with:
+          working_directory: clients/typescript
+      - run: task -d clients/typescript ci

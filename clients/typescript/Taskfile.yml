@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+# The TypeScript client (npm `xoloist`). `task ci` is what the root `task clients:test` runs.
+# Its tests start the shared fake daemon (spec/fake-daemon) with Bun.
+version: "3"
+
+tasks:
+  install:
+    cmds: [bun install --frozen-lockfile]
+
+  ci:
+    desc: "Install, lint, format check, typecheck, test (incl. conformance), build, consumer types, pack dry run"
+    cmds:
+      - task: install
+      - bun run check
+      - bun run test
+      - bun run build
+      - test/consumer-types/run.sh
+      - bun pm pack --dry-run --quiet

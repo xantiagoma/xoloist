@@ -1,0 +1,5 @@
+export PATH="$HOME/.local/share/mise/shims:$PATH"
+staged="$(git diff --cached --name-only)"
+if echo "$staged" | grep -q '^clients/typescript/'; then
+  (cd clients/typescript && bunx vp staged)
+fi

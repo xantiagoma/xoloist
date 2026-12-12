@@ -1,0 +1,10 @@
+xoloist
+Copyright (c) 2026 Santiago Montoya
+
+xoloist is an independent, unofficial, personal-use project. It is not affiliated with, endorsed
+by or sponsored by Spotify AB or any of its affiliates. "Spotify" and "Spotify Soloist" are
+trademarks of Spotify AB; they are used here only to describe compatibility with Soloist's
+documented local WebSocket API.
+
+This package does not include, bundle or redistribute Soloist itself. Download Soloist from
+Spotify and use it under Spotify's terms.

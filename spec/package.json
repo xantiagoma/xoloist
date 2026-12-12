@@ -1,0 +1,13 @@
+{
+  "name": "xoloist-spec",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "bun scripts/check.ts",
+    "fake-daemon": "bun fake-daemon/main.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "ajv": "^8.17.1"
+  }
+}

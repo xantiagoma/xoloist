@@ -1,0 +1,28 @@
+name: spec
+
+# The shared spec (spec/) and the per-client invariants (LICENSE/NOTICE copies, Taskfile, mise.toml).
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - 'spec/**'
+      - 'clients/*/LICENSE'
+      - 'clients/*/NOTICE'
+      - 'LICENSE'
+      - 'NOTICE'
+      - 'Taskfile.yml'
+      - '.github/workflows/spec.yml'
+  pull_request:
+    paths: *paths
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v3
+      - run: task spec:check
+      - run: task clients:check

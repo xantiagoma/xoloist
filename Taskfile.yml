@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+# xoloist: the shared spec and every client (clients/*). Toolchains: `mise install`.
+version: "3"
+
+tasks:
+  default:
+    cmds: [task --list]
+
+  spec:check:
+    desc: "Schema, fixtures, conformance cases and fake-daemon defaults are consistent"
+    dir: spec
+    cmds:
+      - bun install --frozen-lockfile
+      - bun scripts/check.ts
+
+  fake-daemon:
+    desc: "Run the shared fake daemon (default :9090; task fake-daemon -- --port 0)"
+    dir: spec
+    cmds:
+      - bun fake-daemon/main.ts {{if .CLI_ARGS}}{{.CLI_ARGS}}{{else}}--port 9090{{end}}
+
+  clients:check:
+    desc: "Every client has LICENSE and NOTICE identical to the root ones, a Taskfile and a mise.toml"
+    cmds:
+      - |
+        status=0
+        for d in clients/*/; do
+          for f in LICENSE NOTICE; do
+            cmp -s "$f" "$d$f" || { echo "${d}$f missing or differs from the root $f" >&2; status=1; }
+          done
+          for f in Taskfile.yml mise.toml README.md; do
+            [ -f "$d$f" ] || { echo "${d}$f missing" >&2; status=1; }
+          done
+        done
+        exit $status
+
+  clients:test:
+    desc: "Run `task ci` of every client (clients/*/Taskfile.yml)"
+    cmds:
+      - |
+        for t in clients/*/Taskfile.yml; do
+          d="$(dirname "$t")"
+          echo "== $d"
+          task -d "$d" ci
+        done
+
+  ci:
+    desc: "Everything CI runs"
+    cmds:
+      - task: spec:check
+      - task: clients:check
+      - task: clients:test

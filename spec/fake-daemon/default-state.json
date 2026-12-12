@@ -1,0 +1,27 @@
+{
+  "auth_state": { "type": "auth_state", "logged_in": true, "is_active": true, "device_name": "Kitchen" },
+  "playback_state": {
+    "type": "playback_state",
+    "status": "playing",
+    "item": {
+      "uri": "spotify:track:2JRo0gjbX4GrCqBYdRohoo",
+      "entity_type": "track",
+      "decorations": { "identity": { "name": "Song" }, "playback": { "duration_ms": 200000 } }
+    },
+    "context": { "uri": "spotify:playlist:37i9dQZF1DXcBWIGoYBM5M", "entity_type": "playlist" },
+    "position": { "position_ms": 1000, "timestamp_ms": 1700000000000, "speed": 1 },
+    "volume": 40,
+    "is_active": true,
+    "options": { "shuffle": false, "repeat": "off", "playback_speed": 1, "modes": {} },
+    "available_actions": { "pause": {}, "seek_forward": { "step_ms": 15000 } }
+  },
+  "queue": {
+    "previous": [],
+    "upcoming": [
+      { "uid": "a", "source": "queue", "item": { "uri": "spotify:track:a", "entity_type": "track" } },
+      { "uid": "b", "source": "queue", "item": { "uri": "spotify:track:b", "entity_type": "track" } },
+      { "uid": "c", "source": "context", "item": { "uri": "spotify:track:c", "entity_type": "track" } },
+      { "uid": "d", "source": "autoplay", "item": { "uri": "spotify:track:d", "entity_type": "track" } }
+    ]
+  }
+}

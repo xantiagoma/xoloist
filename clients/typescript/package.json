@@ -1,0 +1,89 @@
+{
+  "name": "@xtandard/xoloist",
+  "version": "0.0.1-alpha.0",
+  "description": "Unofficial, personal-use TypeScript client for the local WebSocket API of Spotify Soloist (the headless Spotify Connect receiver). Not affiliated with Spotify.",
+  "keywords": [
+    "connect",
+    "iot",
+    "music",
+    "raspberry-pi",
+    "soloist",
+    "spotify-connect",
+    "websocket"
+  ],
+  "homepage": "https://github.com/xantiagoma/xoloist/tree/main/clients/typescript#readme",
+  "bugs": {
+    "url": "https://github.com/xantiagoma/xoloist/issues"
+  },
+  "license": "MIT",
+  "author": "Santiago Montoya <xantiagoma@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xantiagoma/xoloist.git",
+    "directory": "clients/typescript"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "NOTICE",
+    "README.md"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "dist/index.cjs",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.mts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./node": {
+      "import": {
+        "types": "./dist/entry-node.d.mts",
+        "default": "./dist/entry-node.mjs"
+      },
+      "require": {
+        "types": "./dist/entry-node.d.cts",
+        "default": "./dist/entry-node.cjs"
+      }
+    }
+  },
+  "publishConfig": {
+    "access": "public",
+    "tag": "alpha"
+  },
+  "scripts": {
+    "build": "vp pack",
+    "test": "vp test run",
+    "test:coverage": "vp test run --coverage",
+    "test:coverage:open": "vp test run --coverage && open coverage/index.html",
+    "lint": "vp lint",
+    "lint:fix": "vp lint --fix",
+    "format": "vp fmt",
+    "format:check": "vp fmt --check",
+    "check": "vp lint && vp fmt --check && tsc --noEmit",
+    "prepare": "cd ../.. && husky",
+    "example:now-playing": "bun examples/now-playing.ts"
+  },
+  "dependencies": {
+    "@xtandard/lib": ">=0.10.0 <1"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@vitest/coverage-v8": "4.1.6",
+    "husky": "^9.1.7",
+    "type-testing": "^0.2.0",
+    "typescript": "~5.9",
+    "vite-plus": "^1.10.0"
+  },
+  "peerDependencies": {
+    "typescript": "^5 || ^6 || ^7"
+  }
+}
