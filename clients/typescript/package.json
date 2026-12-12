@@ -1,6 +1,6 @@
 {
   "name": "@xtandard/xoloist",
-  "version": "0.0.1-alpha.1",
+  "version": "0.0.1",
   "description": "Unofficial, personal-use TypeScript client for the local WebSocket API of Spotify Soloist (the headless Spotify Connect receiver). Not affiliated with Spotify.",
   "keywords": [
     "connect",
