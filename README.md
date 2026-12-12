@@ -18,7 +18,7 @@ xoloist provides typed clients for it.
 
 | Language | Directory | Package | Status |
 | --- | --- | --- | --- |
-| TypeScript | [`clients/typescript`](clients/typescript/README.md) | npm [`@xtandard/xoloist`](https://www.npmjs.com/package/@xtandard/xoloist) | alpha |
+| TypeScript | [`clients/typescript`](clients/typescript/README.md) | npm [`@xtandard/xoloist`](https://www.npmjs.com/package/@xtandard/xoloist) | 0.x |
 
 More languages (Rust, Go or Zig for IoT devices are the likely next ones) plug in through
 [`clients/README.md`](clients/README.md).

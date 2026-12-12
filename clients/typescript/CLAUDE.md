@@ -31,12 +31,11 @@ https://developer.spotify.com/personal/documentation/soloist/reference/websocket
   `chore(release): @xtandard/xoloist vX`, tags `clients/typescript/vX` and pushes. No prompts, no
   browser. Explicit version: `bun run release -- -r 0.1.0`.
 - The tag push triggers `.github/workflows/release-typescript.yml`: checks, build, consumer types,
-  `npm publish --provenance` (dist-tag = preid for prereleases, e.g. `alpha`; `latest` otherwise)
-  and the GitHub release (prerelease for `-` versions) with this version's CHANGELOG section.
+  `npm publish --provenance` to `latest` and the GitHub release (marked latest) with this
+  version's CHANGELOG section. Always plain 0.x versions: no prereleases, no dist-tags.
 - `scripts/release.ts` is changelogen scoped to this client: only commits touching
-  `clients/typescript/` or `spec/`, only `clients/typescript/v*` tags. Version rules: prerelease →
-  next prerelease (`0.0.1-alpha.0` → `0.0.1-alpha.1`); breaking/feat → minor; else patch. Leave
-  prerelease with `-r 0.1.0`.
+  `clients/typescript/` or `spec/`, only `clients/typescript/v*` tags. Version rules (ZeroVer):
+  breaking/feat → minor, else patch.
 - npm auth is trusted publishing (OIDC), no NPM_TOKEN. Set up once on npmjs.com with
   `npx npm@11 trust github @xtandard/xoloist --repo xantiagoma/xoloist --file release-typescript.yml --allow-publish`.
 - Re-publish a tag after a failure (idempotent: skips npm if the version exists):

@@ -8,8 +8,8 @@ name: release-typescript
 #   npx npm@11 trust github @xtandard/xoloist --repo xantiagoma/xoloist --file release-typescript.yml --allow-publish
 # It needs npm >= 11.5.1 (Node 24 ships it). Provenance comes with it.
 #
-# Prereleases (versions with a `-`, e.g. 0.0.2-alpha.1) go to the npm dist-tag named by their
-# preid (`alpha`) and become GitHub prereleases; stable versions go to `latest`.
+# Every release goes to npm `latest` and is the latest GitHub release (ZeroVer 0.x, like the other
+# xtandard packages: no prereleases, no dist-tags to manage).
 #
 # Re-publish an existing tag (e.g. after a failed publish), safe to repeat:
 #   gh workflow run release-typescript.yml -f tag=clients/typescript/v0.0.2
@@ -65,15 +65,11 @@ jobs:
       - name: Publish to npm (with provenance)
         run: |
           version="$(node -p 'require("./package.json").version')"
-          case "$version" in
-            *-*) dist_tag="$(echo "${version#*-}" | cut -d. -f1)" ;;
-            *) dist_tag=latest ;;
-          esac
           # The version document, not `npm view`: the package document can lag minutes behind a publish.
           if curl -sf "https://registry.npmjs.org/@xtandard/xoloist/${version}" >/dev/null; then
             echo "@xtandard/xoloist@${version} is already on npm"
           else
-            npm publish --provenance --access public --ignore-scripts --tag "${dist_tag}"
+            npm publish --provenance --access public --ignore-scripts
           fi
 
       - name: Create or update the GitHub release
@@ -85,8 +81,7 @@ jobs:
           touch notes.md
           [ -f CHANGELOG.md ] && awk -v h="## ${TAG}" '$0 == h {on=1; next} on && /^## / {exit} on' CHANGELOG.md > notes.md
           [ -s notes.md ] || echo "See CHANGELOG.md" > notes.md
-          flags=(--title "@xtandard/xoloist v${version}" --notes-file notes.md)
-          case "$version" in *-*) flags+=(--prerelease --latest=false) ;; *) flags+=(--latest) ;; esac
+          flags=(--title "@xtandard/xoloist v${version}" --notes-file notes.md --latest)
           if gh release view "${TAG}" >/dev/null 2>&1; then
             gh release edit "${TAG}" "${flags[@]}"
           else

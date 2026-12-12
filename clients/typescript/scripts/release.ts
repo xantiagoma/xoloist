@@ -10,8 +10,9 @@
  *   bun run release -- --dry-run       # print the version and notes, change nothing
  *
  * It is changelogen, scoped to this client: only commits touching clients/typescript/ or spec/
- * count, and only `clients/typescript/v*` tags are considered. Version rules (ZeroVer, 0.x):
- * prerelease → next prerelease; breaking or feat → minor; anything else → patch.
+ * count, and only `clients/typescript/v*` tags are considered. Version rules (ZeroVer, 0.x, like
+ * the other xtandard packages; every release goes to npm `latest`): breaking or feat → minor,
+ * anything else → patch.
  */
 import {
   determineSemverChange,
@@ -77,18 +78,19 @@ if (!commits.length && !explicit) fail(`no relevant commits since ${last ?? "the
 
 function next(version: string): string {
   if (explicit) return explicit.replace(/^v/, "");
-  const pre = /^(\d+\.\d+\.\d+)-([0-9A-Za-z-]+)\.(\d+)$/.exec(version);
-  if (pre) return `${pre[1]}-${pre[2]}.${Number(pre[3]) + 1}`;
-  const [major, minor, patch] = version.split(".").map(Number) as [number, number, number];
+  // A leftover prerelease (0.0.1-alpha.1) is released as its base version for a patch.
+  const base = version.replace(/-.*/, "");
+  const [major, minor, patch] = base.split(".").map(Number) as [number, number, number];
   const change = determineSemverChange(commits, config);
   const bumpMinor = change === "major" || change === "minor";
+  if (base !== version && !bumpMinor) return base;
   if (major === 0) return bumpMinor ? `0.${minor + 1}.0` : `0.${minor}.${patch + 1}`;
   if (change === "major") return `${major + 1}.0.0`;
   return change === "minor" ? `${major}.${minor + 1}.0` : `${major}.${minor}.${patch + 1}`;
 }
 
 const version = next(current);
-if (!/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(version)) fail(`invalid version ${version}`);
+if (!/^\d+\.\d+\.\d+$/.test(version)) fail(`invalid version ${version} (use plain x.y.z)`);
 if (version === current) fail(`version is already ${current}`);
 config.newVersion = version;
 const notes = await generateMarkDown(commits, config);

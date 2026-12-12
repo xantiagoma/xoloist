@@ -8,7 +8,7 @@
 
 <p align="center"><sub>Personal project. Not affiliated with Spotify. See <a href="#disclaimer">Disclaimer</a>.</sub></p>
 
-> **Alpha.** The API can change in any `0.0.x` release.
+> **0.x.** The API can still change between minor versions.
 
 ---
 
@@ -25,9 +25,9 @@
 ## Install
 
 ```bash
-bun add @xtandard/xoloist@alpha
+bun add @xtandard/xoloist
 # or
-npm i @xtandard/xoloist@alpha
+npm i @xtandard/xoloist
 ```
 
 ## Quick start
