@@ -88,7 +88,8 @@ Spotify app ──Spotify Connect──▶ soloist (Spotify's binary) ──▶ 
    `bun spec/scripts/sanitize-trace.ts …` for new fixtures; compare event order and error
    messages with `spec/README.md#observed-behaviour` and update spec + fake daemon.
 
-Last verified: Soloist 2.0.0 (macOS arm64), 2026-12-12: all commands, 86 events, 0 invalid.
+Last verified: Soloist 2.0.0 (macOS arm64), 2026-12-12: all commands, 86 events, 0 invalid; device
+switch away and back from the Spotify app.
 
 ## Releases
 

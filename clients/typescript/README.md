@@ -197,7 +197,7 @@ taken for the next command's.
 
 ```ts
 const np = client.nowPlaying({ coverSize: "large" });
-// { title, artists, album, coverUrl, durationMs, positionMs, progress, isPlaying, status, volume, … }
+// { title, artists, album, coverUrl, durationMs, positionMs, progress, isPlaying, isActive, status, volume, … }
 
 if (client.can("seek_forward")) await client.seekForward(); // step from available_actions (15 s)
 await client.seekBy(-5_000);
@@ -360,6 +360,14 @@ Then connect with `connectSoloist({ port: 9090 })`. (Discovery with `connectLoca
 
 **Does xoloist play the audio?** No, Soloist does. xoloist only controls it.
 
+**What happens when I pick another device in the Spotify app?** The audio moves there and Soloist
+sends `device_changed` with `is_active: false`, but it keeps reporting the Connect session: the
+status stays `playing` and the position keeps advancing (it follows the other device). So "is
+audio coming out of this machine" is `nowPlaying().isActive && nowPlaying().isPlaying`, or
+`client.playback.is_active`. When you pick this device again, Soloist reloads the track (`idle`,
+`buffering`, `playing`) and sends `is_active: true` a few hundred ms after it is playing. The
+login stays, and the device stays in the picker.
+
 **Does it need my Spotify password or tokens?** No. Soloist handles login through Spotify
 Connect, and its API key is only used to start Soloist. The WebSocket API has no credentials.
 
@@ -382,6 +390,8 @@ version in the repo's [`spec/README.md`](https://github.com/xantiagoma/xoloist/b
 - Read what is playing with `client.nowPlaying()` (title, artists, position, …) or the raw
   `client.playback`; follow it with `for await (… of client.nowPlayingUpdates())`.
 - Give user-facing waits a `timeoutMs` or `signal`.
+- `status: "playing"` describes the Connect session, which may be playing on another device.
+  Audio comes out of this Soloist only when `is_active` is true (`nowPlaying().isActive`).
 - Errors are typed (`SoloistServerError` carries Soloist's exact message); see Troubleshooting.
 - Never ask the user for their Soloist API key: they store it with `soloist setup-api-key`.
 

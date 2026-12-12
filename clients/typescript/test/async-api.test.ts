@@ -204,6 +204,26 @@ describe("applied controls", () => {
   });
 });
 
+describe("device switch (observed in Soloist 2.0.0)", () => {
+  test("switching to another device only flips is_active; the session keeps playing", async () => {
+    const daemon = await fakeDaemon({ playback_state: { status: "playing", is_active: true } });
+    using client = await connected(daemon);
+    const inactive = client.waitFor((s) => !s.is_active);
+    await daemon.broadcast({ type: "device_changed", is_active: false, device_name: "x" });
+    await daemon.broadcast({
+      type: "position_sync",
+      position: { position_ms: 5_000, timestamp_ms: Date.now(), speed: 1 },
+    });
+    await inactive;
+    expect(client.authState?.is_active).toBe(false);
+    expect(client.nowPlaying()).toMatchObject({
+      status: "playing",
+      isPlaying: true,
+      isActive: false,
+    });
+  });
+});
+
 describe("iterators", () => {
   test("snapshots() yields the current snapshot, then every change", async () => {
     const daemon = await fakeDaemon();

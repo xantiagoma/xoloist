@@ -25,6 +25,13 @@ the events. All 86 recorded events validated against the schema. The fake daemon
 - **seek / skip_next / skip_prev**: `playback_changed` `buffering`, `position_sync` (speed 0),
   `playback_state`, then `playing`, `position_sync` (speed 1), `playback_state`. Skips also send
   `queue_changed` first.
+- **Switching to another device in the Spotify app** (2.0.0): `device_changed` `is_active: false`,
+  then nothing else changes: no `playback_changed`, `position_sync` keeps `speed: 1`. Soloist
+  reports the Connect session wherever it plays; `is_active` is the only "not playing here"
+  signal. **Switching back**: `playback_changed` `idle` + `context_changed` + `queue_changed`
+  (empty) + `playback_state` (`idle`, empty item), then `track_changed`, `buffering`,
+  `playing` (both `playback_state`s still `is_active: false`), and ~430 ms later
+  `device_changed` `is_active: true`. The login and the device in the picker stay.
 - **available_actions** (2.0.0): `pause` while playing or `play` while paused, `seek`,
   `seek_forward` / `seek_backward` (`step_ms: 15000`), `skip_next`, `skip_prev`, `add_to_queue`.
   `shuffle` and `set_repeat` are never listed, although those commands work.

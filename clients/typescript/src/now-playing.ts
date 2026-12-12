@@ -43,8 +43,17 @@ export interface NowPlaying {
   /** `positionMs / durationMs` in [0, 1], or `undefined` without a duration. */
   progress: number | undefined;
   status: PlaybackStatus;
-  /** True while the position is advancing. */
+  /**
+   * True while the position is advancing: playback is running in the Connect session, on this
+   * device or on another one (see {@link NowPlaying.isActive}).
+   */
   isPlaying: boolean;
+  /**
+   * Whether this Soloist is the active Connect device, i.e. the audio comes out of it. After the
+   * user switches to another device in the Spotify app, Soloist keeps reporting the session
+   * (`playing`, advancing position) with `isActive: false`.
+   */
+  isActive: boolean;
   /** URI of the playing context (playlist, album, …), `""` when none. */
   contextUri: string;
   volume: number;
@@ -74,6 +83,7 @@ export function nowPlaying(
     progress: durationMs ? Math.min(1, positionMs / durationMs) : undefined,
     status: state.status,
     isPlaying: state.position.speed > 0,
+    isActive: state.is_active,
     contextUri: state.context.uri ?? "",
     volume: state.volume,
   };

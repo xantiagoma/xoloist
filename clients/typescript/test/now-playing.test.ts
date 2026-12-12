@@ -53,6 +53,7 @@ describe("nowPlaying", () => {
       progress: 0.5,
       status: "playing",
       isPlaying: true,
+      isActive: true,
       contextUri: "spotify:playlist:p",
       volume: 50,
     });
@@ -62,6 +63,13 @@ describe("nowPlaying", () => {
     expect(nowPlaying(state(), { now: 60_000 }).progress).toBe(1);
     const idle = nowPlaying(state({ status: "idle", item: { uri: "", entity_type: "" } }));
     expect(idle).toMatchObject({ uri: "", title: undefined, artists: [], progress: undefined });
+  });
+});
+
+test("playing on another device: isPlaying but not isActive", () => {
+  expect(nowPlaying(state({ is_active: false }))).toMatchObject({
+    isPlaying: true,
+    isActive: false,
   });
 });
 
