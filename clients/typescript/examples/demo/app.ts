@@ -32,6 +32,8 @@ type State = {
   version: { version: string; expiresAt: string; daysLeft: number; expired: boolean } | null;
   downloadUrl: string | null;
   busy: string | null;
+  owned: { pid: number } | null;
+  output: string[];
   log: { t: number; type: string; detail: string }[];
 };
 
@@ -178,6 +180,14 @@ function render(s: State) {
   $<HTMLButtonElement>("stop").disabled = !d?.running || !!s.busy;
   $("busy").hidden = !s.busy;
   $("busy").textContent = s.busy ? `⏳ ${s.busy}…` : "";
+
+  $("owned").textContent = s.owned
+    ? `started by this demo (pid ${s.owned.pid})`
+    : "not started by this demo";
+  const out = $("output");
+  const atBottom = out.scrollTop + out.clientHeight >= out.scrollHeight - 4;
+  out.textContent = s.output.join("\n") || "—";
+  if (atBottom) out.scrollTop = out.scrollHeight;
 
   const showSync = $<HTMLInputElement>("showsync").checked;
   $("log").innerHTML = s.log

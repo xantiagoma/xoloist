@@ -26,8 +26,10 @@ The public API reference is `README.md` (Guide + API tables): reconnect, `{ sign
 - `test/consumer-types/run.sh`: after a build, type-checks the packed package in a clean project
 - `bun run example:now-playing` / `bun run example:remote -- <cmd>`: need a running daemon with `--ws`
 - `bun run example:demo`: web control panel on http://localhost:3737 (Bun.serve + HTML import;
-  `examples/demo/`); uses every API incl. `/daemon`. Its Start/Stop/Re-pair/API-key buttons act on
-  the user's real Soloist
+  `examples/demo/`); uses every API incl. `/daemon`. It starts and owns a Soloist on launch, and
+  its Start/Stop/Re-pair/API-key buttons act on the user's real Soloist. Served with
+  `development: false`: Bun's HMR client crashes on `<link>` tags without `href` (injected by
+  dark-mode browser extensions) and kills the page script
 - `bun run release` / `bun run release:dry`: see Releasing
 - `bun scripts/live-exercise.ts`: every command against a REAL Soloist (see the root AGENTS.md,
   "Verifying against a real Soloist"); changes playback

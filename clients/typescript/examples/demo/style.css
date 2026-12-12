@@ -308,3 +308,13 @@ a {
     grid-row: auto;
   }
 }
+.output pre {
+  margin: 0;
+  max-height: 220px;
+  overflow: auto;
+  font:
+    0.75rem/1.5 ui-monospace,
+    monospace;
+  color: var(--muted);
+  white-space: pre-wrap;
+}

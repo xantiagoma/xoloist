@@ -1,7 +1,9 @@
-// A small web control panel for a local Soloist: live now-playing, controls, queue, connection
-// and daemon state (version/expiry, start/stop, re-pair, API key), and the raw event log.
+// A small web control panel that runs everything: it starts and owns its own Soloist daemon
+// (unless one already runs), then shows live now-playing, controls, queue, connection and daemon
+// state (version/expiry, start/stop, re-pair, API key), Soloist's output and the event log.
 //   bun run example:demo            → http://localhost:3737
-// Finds the soloist executable via $SOLOIST_BIN, PATH or the repo's tmp/soloist/.
+// Finds the soloist executable via $SOLOIST_BIN, PATH or the repo's tmp/soloist/. Stopping the
+// demo (Ctrl-C) stops the Soloist it started.
 import { fileURLToPath } from "node:url";
 import type { ServerWebSocket } from "bun";
 import type { NowPlaying, SoloistClient, SoloistEvent } from "../../src/index.ts";
@@ -15,6 +17,7 @@ import {
   soloistVersion,
   startSoloist,
   stopSoloist,
+  type SoloistProcess,
   type SoloistStatus,
   type SoloistVersion,
 } from "../../src/entry-daemon.ts";
@@ -32,6 +35,8 @@ let binary: string | undefined;
 let version: SoloistVersion | undefined;
 let daemon: SoloistStatus | undefined;
 let busy: string | undefined; // long daemon action in progress (start, stop, pair)
+let owned: SoloistProcess | undefined; // the Soloist this demo started
+const output: string[] = []; // its last output lines
 let queue: { title: string; artists: string; source: string }[] = [];
 const log: { t: number; type: string; detail: string }[] = [];
 
@@ -67,6 +72,8 @@ function snapshot() {
       : null,
     downloadUrl: soloistDownloadUrl() ?? null,
     busy: busy ?? null,
+    owned: owned ? { pid: owned.pid } : null,
+    output: output.slice(-20),
     log: log.slice(-60),
   };
 }
@@ -146,8 +153,48 @@ async function attach(next: SoloistClient) {
   })();
 }
 
-/** Keeps a client connected: discovers Soloist when it (re)appears; the client reconnects itself. */
+/** Starts a Soloist owned by this demo and streams its output into the UI. */
+async function startOwned(): Promise<SoloistProcess> {
+  const started = await startSoloist({ binary, deviceName: DEVICE_NAME });
+  owned = started;
+  output.push(`--- started soloist (pid ${started.pid}) ---`);
+  void (async () => {
+    for await (const line of started.logs()) {
+      output.push(line);
+      if (output.length > 200) output.splice(0, output.length - 200);
+      broadcast();
+    }
+  })();
+  void started.exited.then(({ code, signal }) => {
+    output.push(`--- soloist exited (${code ?? signal}) ---`);
+    if (owned === started) owned = undefined;
+    broadcast();
+  });
+  return started;
+}
+
+/** Stops whichever Soloist owns the data directory (ours, or one started elsewhere). */
+async function stopAny(): Promise<boolean> {
+  if (owned) {
+    await owned.stop();
+    return true;
+  }
+  return stopSoloist();
+}
+
+/**
+ * Runs everything: starts Soloist if none runs, then keeps a client connected (it reconnects by
+ * itself; this loop only reattaches after the client closed for good or never connected).
+ */
 async function connectLoop() {
+  await refreshDaemon();
+  if (!daemon?.running && binary && daemon?.hasApiKey) {
+    try {
+      await startOwned();
+    } catch (error) {
+      output.push(`--- could not start soloist: ${(error as Error).message} ---`);
+    }
+  }
   for (;;) {
     if (!client || client.status === "closed") {
       try {
@@ -208,31 +255,21 @@ async function perform({ action, value }: Action): Promise<string | void> {
     case "deactivate":
       return c().deactivate();
     case "start":
-      return runDaemon("starting", async () => {
-        const started = await startSoloist({
-          binary,
-          deviceName: DEVICE_NAME,
-          detached: true, // keep Soloist running when the demo stops
-          logFile: `${repoSoloist}/demo-soloist.log`,
-        });
-        return `started (pid ${started.pid})`;
-      });
+      return runDaemon("starting", async () => `started (pid ${(await startOwned()).pid})`);
     case "stop":
-      return runDaemon("stopping", async () =>
-        (await stopSoloist()) ? "stopped" : "was not running",
-      );
+      return runDaemon("stopping", async () => ((await stopAny()) ? "stopped" : "was not running"));
     case "pair":
       return runDaemon("pairing: pick the device in the Spotify app", async () => {
-        const wasRunning = await stopSoloist();
+        const wasRunning = await stopAny();
         await pairSoloist({ binary, deviceName: DEVICE_NAME, timeoutMs: 120_000 });
-        if (wasRunning) await startSoloist({ binary, deviceName: DEVICE_NAME, detached: true });
+        if (wasRunning) await startOwned();
         return "paired";
       });
     case "apiKey":
       return runDaemon("saving API key", async () => {
-        const wasRunning = await stopSoloist();
+        const wasRunning = await stopAny();
         await setupApiKey(String(value), { binary });
-        if (wasRunning) await startSoloist({ binary, deviceName: DEVICE_NAME, detached: true });
+        if (wasRunning) await startOwned();
         return "API key saved";
       });
     case "refresh":
@@ -292,8 +329,19 @@ Bun.serve({
       broadcast();
     },
   },
-  development: { hmr: true, console: true },
+  // No dev client: Bun's HMR runtime crashes on <link> tags without href (injected by some
+  // browser extensions, e.g. dark-mode ones) and takes the app down with it.
+  development: false,
 });
 
 console.log(`xoloist demo → http://localhost:${PORT}`);
 void connectLoop();
+
+// Ctrl-C / SIGTERM: stop the Soloist this demo started, then exit.
+for (const sig of ["SIGINT", "SIGTERM"] as const) {
+  process.once(sig, async () => {
+    client?.close();
+    await owned?.stop();
+    process.exit(0);
+  });
+}
